@@ -24,21 +24,18 @@ def fmt(value: float | None, digits: int = 4) -> str:
         return "-"
     if isinstance(value, float) and (math.isnan(value) or math.isinf(value)):
         return str(value)
-    # clean small floating noise
     if abs(value) < 1e-12:
         value = 0.0
     return f"{value:.{digits}g}"
 
 
 def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_ma: float, vp_v: float) -> str:
-    # SVG dimensions and margins
     width, height = 760, 460
     ml, mr, mt, mb = 70, 30, 30, 60
     pw, ph = width - ml - mr, height - mt - mb
 
-    # Axes ranges
     x_min = min(vp_v, -1.0)
-    x_max = 0.5  # show a bit past 0 for clarity
+    x_max = 0.5
     y_max = max(idss_ma * 1.15, 1.0)
     y_min = 0.0
 
@@ -48,14 +45,11 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
     def sy(id_ma: float) -> float:
         return mt + (y_max - id_ma) / (y_max - y_min) * ph
 
-    # grid / ticks
-    # x ticks: step 0.5V
     x_ticks = []
     t = math.floor(x_min * 2) / 2
     while t <= x_max + 1e-9:
         x_ticks.append(round(t, 10))
         t += 0.5
-    # y ticks
     y_step = 1.0
     if y_max > 20:
         y_step = 2.0
@@ -72,7 +66,6 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
     parts.append(f'<rect width="{width}" height="{height}" fill="#fbfcfe"/>')
     parts.append(f'<rect x="{ml}" y="{mt}" width="{pw}" height="{ph}" fill="#fff" stroke="#c9d7e2"/>')
 
-    # grid
     for xv in x_ticks:
         x = sx(xv)
         parts.append(f'<line x1="{x:.2f}" y1="{mt}" x2="{x:.2f}" y2="{mt+ph}" stroke="#edf2f6" stroke-width="1"/>')
@@ -80,13 +73,11 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
         y = sy(yv)
         parts.append(f'<line x1="{ml}" y1="{y:.2f}" x2="{ml+pw}" y2="{y:.2f}" stroke="#edf2f6" stroke-width="1"/>')
 
-    # axes
     x0 = sx(0)
     y0 = sy(0)
     parts.append(f'<line x1="{ml}" y1="{y0:.2f}" x2="{ml+pw}" y2="{y0:.2f}" stroke="#607d8f" stroke-width="1.5"/>')
     parts.append(f'<line x1="{x0:.2f}" y1="{mt}" x2="{x0:.2f}" y2="{mt+ph}" stroke="#607d8f" stroke-width="1.5"/>')
 
-    # ticks/labels
     for xv in x_ticks:
         x = sx(xv)
         parts.append(f'<line x1="{x:.2f}" y1="{y0:.2f}" x2="{x:.2f}" y2="{y0+5:.2f}" stroke="#607d8f"/>')
@@ -96,12 +87,10 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
         parts.append(f'<line x1="{ml-5}" y1="{y:.2f}" x2="{ml}" y2="{y:.2f}" stroke="#607d8f"/>')
         parts.append(f'<text x="{ml-9}" y="{y+4:.2f}" text-anchor="end" font-size="12" fill="#35546a">{yv:g}</text>')
 
-    # axis labels
     parts.append(f'<text x="{ml+pw/2:.2f}" y="{height-12}" text-anchor="middle" font-size="14" fill="#17344b">VGS (V)</text>')
     parts.append(f'<text x="18" y="{mt+ph/2:.2f}" transform="rotate(-90 18 {mt+ph/2:.2f})" text-anchor="middle" font-size="14" fill="#17344b">ID (mA)</text>')
     parts.append(f'<text x="{ml}" y="20" font-size="15" font-weight="700" fill="#17344b">N-channel JFET: Transfer Curve + Self-Bias Load Line</text>')
 
-    # transfer curve
     pts = []
     for p in curve:
         if p["id_ma"] is None:
@@ -112,11 +101,8 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
     if pts:
         parts.append(f'<polyline fill="none" stroke="#07766e" stroke-width="3" points="{" ".join(pts)}"/>')
 
-    # load line: ID = -VGS/RS => passes (0,0) and (VGS, -VGS/RS)
-    # plot within chart
     if rs_kohm > 0:
         x1, y1 = 0.0, 0.0
-        # find end at left side (x_min) or where y hits y_max
         vgs_end = x_min
         id_end = -vgs_end / rs_kohm
         if id_end > y_max:
@@ -125,7 +111,6 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
         parts.append(f'<line x1="{sx(x1):.2f}" y1="{sy(y1):.2f}" x2="{sx(vgs_end):.2f}" y2="{sy(id_end):.2f}" stroke="#1f6fb2" stroke-width="2.5" stroke-dasharray="7 5"/>')
         parts.append(f'<text x="{sx(vgs_end)+8:.2f}" y="{max(sy(id_end)-8, mt+14):.2f}" font-size="12" fill="#1f6fb2">Load line: ID = -VGS/RS</text>')
 
-    # Q point
     if qpoint and qpoint.get("ok") and qpoint.get("idq_ma") is not None:
         qx = sx(qpoint["vgsq_v"])
         qy = sy(qpoint["idq_ma"])
@@ -138,7 +123,6 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
         ly = max(qy - 10, mt + 20)
         parts.append(f'<text x="{lx:.2f}" y="{ly:.2f}" font-size="13" font-weight="700" fill="{color}">{label}</text>')
 
-    # legend
     ly = mt + 18
     lx = ml + pw - 220
     parts.append(f'<rect x="{lx-8}" y="{ly-12}" width="220" height="62" rx="6" fill="#fff" stroke="#d6e3ec"/>')
@@ -153,14 +137,36 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
     return "\n".join(parts)
 
 
+def to_internal(value: float, unit: str) -> float:
+    """Convert user input to internal units: mA, V, kOhm."""
+    if unit == "A":
+        return value * 1000.0  # A -> mA
+    if unit == "mA":
+        return value
+    if unit == "ohm":
+        return value / 1000.0  # ohm -> kOhm
+    if unit == "kohm":
+        return value
+    if unit == "mV":
+        return value / 1000.0  # mV -> V
+    if unit == "V":
+        return value
+    return value
+
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     defaults = {
-        "idss_ma": "8",
-        "vp_v": "-4",
-        "vdd_v": "15",
-        "rd_kohm": "2",
-        "rs_kohm": "1",
+        "idss": "8",
+        "idss_unit": "mA",
+        "vp": "-4",
+        "vp_unit": "V",
+        "vdd": "15",
+        "vdd_unit": "V",
+        "rd": "2",
+        "rd_unit": "kohm",
+        "rs": "1",
+        "rs_unit": "kohm",
     }
     form = {**defaults}
     result = None
@@ -171,18 +177,23 @@ def index():
         for k in defaults:
             form[k] = request.form.get(k, defaults[k]).strip()
         try:
-            idss_ma = float(form["idss_ma"])
-            vp_v = float(form["vp_v"])
-            vdd_v = float(form["vdd_v"])
-            rd_kohm = float(form["rd_kohm"])
-            rs_kohm = float(form["rs_kohm"])
+            idss_in = float(form["idss"])
+            vp_in = float(form["vp"])
+            vdd_in = float(form["vdd"])
+            rd_in = float(form["rd"])
+            rs_in = float(form["rs"])
         except ValueError:
             error = "Invalid numeric input. Please enter numbers only."
         else:
+            idss_ma = to_internal(idss_in, form["idss_unit"])
+            vp_v = to_internal(vp_in, form["vp_unit"])
+            vdd_v = to_internal(vdd_in, form["vdd_unit"])
+            rd_kohm = to_internal(rd_in, form["rd_unit"])
+            rs_kohm = to_internal(rs_in, form["rs_unit"])
+
             validation = validate_inputs(idss_ma, vp_v, vdd_v, rd_kohm, rs_kohm)
             if not validation.ok:
                 error = validation.message
-                # still show transfer curve if IDSS/VP valid
                 if idss_ma > 0 and vp_v < 0:
                     curve = transfer_curve(idss_ma, vp_v)
                     plot_svg = build_plot_svg(curve, None, max(rs_kohm, 0.0001), idss_ma, vp_v)
@@ -191,7 +202,6 @@ def index():
                 q = solve_self_bias(vdd_v, rd_kohm, rs_kohm, idss_ma, vp_v)
                 plot_svg = build_plot_svg(curve, q, rs_kohm, idss_ma, vp_v)
 
-                # save plot
                 OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
                 (OUTPUT_DIR / "transfer_curve.svg").write_text(plot_svg, encoding="utf-8")
 
@@ -212,13 +222,11 @@ def index():
                     "rs_kohm": fmt(rs_kohm),
                     "roots_debug": q.get("roots_debug", []),
                 }
-                # add sample transfer points for table
                 sample_vgs = [0, -0.5, -1.0, -1.5, -2.0, -2.5, -3.0, -3.5, -4.0]
                 sample_rows = []
                 for vgs in sample_vgs:
                     if vgs < vp_v - 1e-9:
                         continue
-                    # compute ID
                     if vgs <= vp_v:
                         id_ma = 0.0
                         note = "Cutoff"
@@ -233,12 +241,11 @@ def index():
                     sample_rows.append({"vgs_v": fmt(vgs), "id_ma": fmt(id_ma), "note": note})
                 result["sample_rows"] = sample_rows
     else:
-        # initial render with default plot
-        idss_ma = float(defaults["idss_ma"])
-        vp_v = float(defaults["vp_v"])
-        vdd_v = float(defaults["vdd_v"])
-        rd_kohm = float(defaults["rd_kohm"])
-        rs_kohm = float(defaults["rs_kohm"])
+        idss_ma = float(defaults["idss"])
+        vp_v = float(defaults["vp"])
+        vdd_v = float(defaults["vdd"])
+        rd_kohm = float(defaults["rd"])
+        rs_kohm = float(defaults["rs"])
         curve = transfer_curve(idss_ma, vp_v)
         q = solve_self_bias(vdd_v, rd_kohm, rs_kohm, idss_ma, vp_v)
         plot_svg = build_plot_svg(curve, q, rs_kohm, idss_ma, vp_v)
@@ -270,5 +277,4 @@ def index():
 
 
 if __name__ == "__main__":
-    # Debug off by default; user can change if needed.
     app.run(debug=False)

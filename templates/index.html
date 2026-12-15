@@ -9,10 +9,13 @@
     .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
     h1 { margin: 0 0 6px; color: #103658; }
     .sub { color: #486275; margin-bottom: 18px; }
-    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    .grid { display: grid; grid-template-columns: 380px 1fr; gap: 18px; align-items: start; }
     .card { background: #fff; border: 1px solid #cedde7; border-radius: 10px; padding: 16px; }
     label { display: block; font-size: 14px; margin: 10px 0 4px; font-weight: 700; }
-    input { width: 100%; padding: 9px; border: 1px solid #b9ccd9; border-radius: 6px; box-sizing: border-box; }
+    input, select { padding: 9px; border: 1px solid #b9ccd9; border-radius: 6px; box-sizing: border-box; }
+    .input-row { display: grid; grid-template-columns: 1fr 110px; gap: 8px; }
+    .input-row input { width: 100%; }
+    .input-row select { width: 100%; background: #fff; }
     button { margin-top: 14px; padding: 10px 14px; background: #103658; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: 700; }
     button:hover { background: #0b2944; }
     .note { font-size: 13px; color: #486275; line-height: 1.6; }
@@ -34,33 +37,64 @@
 <body>
   <div class="wrap">
     <h1>JFET Analyzer (N-channel, Self-Bias DC)</h1>
-    <div class="sub">Transfer Characteristic (Shockley) + Self-Bias Q-point | หน่วยคงที่: mA, kΩ, V</div>
+    <div class="sub">Transfer Characteristic (Shockley) + Self-Bias Q-point | เลือกหน่วย input ได้ (ระบบคำนวณภายในแปลงเป็น mA, kΩ, V)</div>
 
     <div class="grid">
       <div class="card">
         <h3 style="margin-top:0;">Input Parameters</h3>
         <form method="post">
-          <label for="idss_ma">IDSS (mA)</label>
-          <input id="idss_ma" name="idss_ma" type="number" step="any" value="{{ form.idss_ma }}" required>
+          <label for="idss">IDSS</label>
+          <div class="input-row">
+            <input id="idss" name="idss" type="number" step="any" value="{{ form.idss }}" required>
+            <select name="idss_unit">
+              <option value="mA" {% if form.idss_unit == 'mA' %}selected{% endif %}>mA</option>
+              <option value="A" {% if form.idss_unit == 'A' %}selected{% endif %}>A</option>
+            </select>
+          </div>
 
-          <label for="vp_v">VP = VGS(off) (V, ต้อง &lt; 0)</label>
-          <input id="vp_v" name="vp_v" type="number" step="any" value="{{ form.vp_v }}" required>
+          <label for="vp">VP = VGS(off) (ต้อง &lt; 0 สำหรับ N-channel)</label>
+          <div class="input-row">
+            <input id="vp" name="vp" type="number" step="any" value="{{ form.vp }}" required>
+            <select name="vp_unit">
+              <option value="V" {% if form.vp_unit == 'V' %}selected{% endif %}>V</option>
+              <option value="mV" {% if form.vp_unit == 'mV' %}selected{% endif %}>mV</option>
+            </select>
+          </div>
 
-          <label for="vdd_v">VDD (V)</label>
-          <input id="vdd_v" name="vdd_v" type="number" step="any" value="{{ form.vdd_v }}" required>
+          <label for="vdd">VDD</label>
+          <div class="input-row">
+            <input id="vdd" name="vdd" type="number" step="any" value="{{ form.vdd }}" required>
+            <select name="vdd_unit">
+              <option value="V" {% if form.vdd_unit == 'V' %}selected{% endif %}>V</option>
+              <option value="mV" {% if form.vdd_unit == 'mV' %}selected{% endif %}>mV</option>
+            </select>
+          </div>
 
-          <label for="rd_kohm">RD (kΩ)</label>
-          <input id="rd_kohm" name="rd_kohm" type="number" step="any" value="{{ form.rd_kohm }}" required>
+          <label for="rd">RD</label>
+          <div class="input-row">
+            <input id="rd" name="rd" type="number" step="any" value="{{ form.rd }}" required>
+            <select name="rd_unit">
+              <option value="kohm" {% if form.rd_unit == 'kohm' %}selected{% endif %}>kΩ</option>
+              <option value="ohm" {% if form.rd_unit == 'ohm' %}selected{% endif %}>Ω</option>
+            </select>
+          </div>
 
-          <label for="rs_kohm">RS (kΩ)</label>
-          <input id="rs_kohm" name="rs_kohm" type="number" step="any" value="{{ form.rs_kohm }}" required>
+          <label for="rs">RS</label>
+          <div class="input-row">
+            <input id="rs" name="rs" type="number" step="any" value="{{ form.rs }}" required>
+            <select name="rs_unit">
+              <option value="kohm" {% if form.rs_unit == 'kohm' %}selected{% endif %}>kΩ</option>
+              <option value="ohm" {% if form.rs_unit == 'ohm' %}selected{% endif %}>Ω</option>
+            </select>
+          </div>
 
           <button type="submit">Calculate & Plot</button>
         </form>
 
         <p class="note" style="margin-top:14px;">
           สมมติฐาน: N-channel JFET, DC self-bias, <code>IG ≈ 0</code>, <code>VG ≈ 0</code>, <code>VGS = -ID*RS</code>.<br>
-          ช่วง Shockley: <code>VP &lt;= VGS &lt;= 0</code>. ถ้า <code>VGS &lt;= VP</code> = cutoff, ถ้า <code>VGS &gt; 0</code> = นอก scope.
+          ช่วง Shockley: <code>VP &lt;= VGS &lt;= 0</code>. ถ้า <code>VGS &lt;= VP</code> = cutoff, ถ้า <code>VGS &gt; 0</code> = นอก scope.<br>
+          ระบบจะคำนวณภายในด้วยหน่วยฐาน <code>mA, kΩ, V</code> เพื่อความสอดคล้อง (mA×kΩ = V)
         </p>
       </div>
 
@@ -81,6 +115,9 @@
             <div class="kv"><b>VDS = VD-VS</b><span>{{ result.vds_v }} V</span></div>
             <div class="kv"><b>Saturation limit (VGS-VP)</b><span>{{ result.vds_sat_limit_v }} V</span></div>
           </div>
+          <p class="note" style="margin-top:10px;">
+            ค่าที่แปลงเป็นหน่วยฐานแล้ว: IDSS={{ result.idss_ma }} mA, VP={{ result.vp_v }} V, VDD={{ result.vdd_v }} V, RD={{ result.rd_kohm }} kΩ, RS={{ result.rs_kohm }} kΩ
+          </p>
 
           <p class="note" style="margin-top:10px;">
             เงื่อนไขตรวจ Saturation (N-channel): <code>VDS &gt;= VGS - VP</code> →
