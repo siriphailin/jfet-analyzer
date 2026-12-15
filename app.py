@@ -31,7 +31,7 @@ def fmt(value: float | None, digits: int = 4) -> str:
 
 def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_ma: float, vp_v: float) -> str:
     width, height = 760, 460
-    ml, mr, mt, mb = 70, 30, 30, 60
+    ml, mr, mt, mb = 45, 75, 30, 60
     pw, ph = width - ml - mr, height - mt - mb
 
     x_min = min(vp_v, -1.0)
@@ -84,11 +84,11 @@ def build_plot_svg(curve: list[dict], qpoint: dict | None, rs_kohm: float, idss_
         parts.append(f'<text x="{x:.2f}" y="{y0+22:.2f}" text-anchor="middle" font-size="12" fill="#35546a">{xv:g}</text>')
     for yv in y_ticks:
         y = sy(yv)
-        parts.append(f'<line x1="{ml-5}" y1="{y:.2f}" x2="{ml}" y2="{y:.2f}" stroke="#607d8f"/>')
-        parts.append(f'<text x="{ml-9}" y="{y+4:.2f}" text-anchor="end" font-size="12" fill="#35546a">{yv:g}</text>')
+        parts.append(f'<line x1="{ml+pw}" y1="{y:.2f}" x2="{ml+pw+5}" y2="{y:.2f}" stroke="#607d8f"/>')
+        parts.append(f'<text x="{ml+pw+9}" y="{y+4:.2f}" text-anchor="start" font-size="12" fill="#35546a">{yv:g}</text>')
 
     parts.append(f'<text x="{ml+pw/2:.2f}" y="{height-12}" text-anchor="middle" font-size="14" fill="#17344b">VGS (V)</text>')
-    parts.append(f'<text x="18" y="{mt+ph/2:.2f}" transform="rotate(-90 18 {mt+ph/2:.2f})" text-anchor="middle" font-size="14" fill="#17344b">ID (mA)</text>')
+    parts.append(f'<text x="{width-10}" y="{mt+ph/2:.2f}" transform="rotate(90 {width-10} {mt+ph/2:.2f})" text-anchor="middle" font-size="14" fill="#17344b">ID (mA)</text>')
     parts.append(f'<text x="{ml}" y="20" font-size="15" font-weight="700" fill="#17344b">N-channel JFET: Transfer Curve + Self-Bias Load Line</text>')
 
     pts = []
