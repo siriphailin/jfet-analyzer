@@ -13,7 +13,7 @@
 นักศึกษาวิศวกรรมไฟฟ้าต้องการเครื่องมือสำหรับคำนวณและแสดงความสัมพันธ์ `I_D-V_GS` ของ N-channel JFET รวมถึงหาจุดทำงาน Q-point ของวงจร self-bias แบบ DC เพื่อใช้ตรวจคำตอบที่คำนวณด้วยมือ โปรแกรมจะรับพารามิเตอร์วงจร/อุปกรณ์ สร้างกราฟ Transfer พร้อม load line และจุด Q-point และแสดงค่าผลลัพธ์พร้อมหน่วย โดยต้องเตือนเมื่ออินพุตหรือผลลัพธ์อยู่นอกช่วงที่โมเดลใช้งานได้
 
 ## Functional Requirements (FR)
-- **FR-01:** โปรแกรมรับ input `IDSS (mA)`, `VP (V, VP<0)`, `VDD (V)`, `RD (kΩ)`, `RS (kΩ)` และตรวจความถูกต้องของค่า/หน่วยก่อนคำนวณ
+- **FR-01:** โปรแกรมรับ input `IDSS`, `VP` (`VP<0`), `VDD`, `RD`, `RS` โดยผู้ใช้เลือกหน่วยได้ (A/mA, V/mV, Ω/kΩ) และระบบแปลงเป็นหน่วยฐาน `mA, kΩ, V` ก่อนตรวจความถูกต้องและคำนวณ
 - **FR-02:** โปรแกรมคำนวณ Transfer Characteristic ด้วยสมการ Shockley `ID = IDSS * (1 - VGS/VP)^2` ในช่วง `VP <= VGS <= 0` และสร้างกราฟ `ID (mA)` vs `VGS (V)` พร้อมเส้น load line ของ self-bias และจุด Q-point
 - **FR-03:** โปรแกรมคำนวณ Self-Bias Q-point (`VGSQ, IDQ, VS, VD, VDS`) โดยใช้ `VGS = -ID*RS` และเลือกเฉพาะรากที่อยู่ในช่วงฟิสิกส์ `VP <= VGSQ <= 0`
 - **FR-04:** โปรแกรมแสดงสถานะผลลัพธ์ (`VALID` / `WARNING` / `INVALID`) พร้อมเหตุผล เช่น input ผิดช่วง, cutoff, นอก scope (`VGS>0`), หรือไม่เข้าเงื่อนไข saturation
@@ -34,7 +34,7 @@
 | `RD` | Drain resistor | kΩ | `RD >= 0` |
 | `RS` | Source resistor | kΩ | `RS > 0` |
 
-**Unit policy:** ใช้หน่วยคงที่ `mA, kΩ, V` (ไม่รองรับการเลือกหน่วยอัตโนมัติในเวอร์ชันนี้)
+**Unit policy:** ผู้ใช้เลือกหน่วยอินพุตได้ (A/mA, V/mV, Ω/kΩ) แต่โปรแกรมจะแปลงค่าเป็นหน่วยฐาน `mA, kΩ, V` ก่อนคำนวณ เพื่อให้สอดคล้องกันทั้งระบบ (`mA × kΩ = V`)
 
 **Model assumptions / constraints:**
 - N-channel JFET, DC only, Shockley model

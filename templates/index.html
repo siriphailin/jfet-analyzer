@@ -111,6 +111,15 @@
             </select>
           </div>
 
+          <label for="vgs">VGS</label>
+          <div class="input-row">
+            <input id="vgs" name="vgs" type="number" step="any" value="{{ form.vgs }}" required>
+            <select name="vgs_unit">
+              <option value="V" {% if form.vgs_unit == 'V' %}selected{% endif %}>V</option>
+              <option value="mV" {% if form.vgs_unit == 'mV' %}selected{% endif %}>mV</option>
+            </select>
+          </div>
+
           <label for="vdd">VDD</label>
           <div class="input-row">
             <input id="vdd" name="vdd" type="number" step="any" value="{{ form.vdd }}" required>
@@ -151,6 +160,16 @@
       <div class="card">
         {% if error %}
           <div class="status INVALID">INVALID: {{ error }}</div>
+        {% endif %}
+
+        {% if vgs_test %}
+          <div class="status {{ vgs_test.status if vgs_test.status in ['VALID','WARNING','INVALID'] else 'WARNING' }}" style="margin-bottom:12px; line-height:1.7;">
+            <div><b>ผล Transfer (ตามค่า VGS ที่กรอก)</b></div>
+            <div>VGS = {{ "%.4g"|format(vgs_test.vgs_v) }} V</div>
+            <div>ID = {% if vgs_test.id_ma is not none %}{{ "%.4g"|format(vgs_test.id_ma) }} mA{% else %}-{% endif %}</div>
+            <div>สถานะ: {{ vgs_test.status }}</div>
+            <div style="color:#35546a;">{{ vgs_test.message }}</div>
+          </div>
         {% endif %}
 
         {% if result %}

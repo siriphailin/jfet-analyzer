@@ -12,7 +12,7 @@ from pathlib import Path
 
 from flask import Flask, render_template, request
 
-from src.jfet_model import transfer_curve, validate_inputs
+from src.jfet_model import shockley_id, transfer_curve, validate_inputs
 from src.self_bias import solve_self_bias
 
 app = Flask(__name__)
@@ -161,6 +161,8 @@ def index():
         "idss_unit": "mA",
         "vp": "-4",
         "vp_unit": "V",
+        "vgs": "0",
+        "vgs_unit": "V",
         "vdd": "15",
         "vdd_unit": "V",
         "rd": "2",
@@ -173,12 +175,14 @@ def index():
     error = None
     plot_svg = None
 
+    vgs_test = None
     if request.method == "POST":
         for k in defaults:
             form[k] = request.form.get(k, defaults[k]).strip()
         try:
             idss_in = float(form["idss"])
             vp_in = float(form["vp"])
+            vgs_in = float(form["vgs"])
             vdd_in = float(form["vdd"])
             rd_in = float(form["rd"])
             rs_in = float(form["rs"])
@@ -187,9 +191,22 @@ def index():
         else:
             idss_ma = to_internal(idss_in, form["idss_unit"])
             vp_v = to_internal(vp_in, form["vp_unit"])
+            vgs_v = to_internal(vgs_in, form["vgs_unit"])
             vdd_v = to_internal(vdd_in, form["vdd_unit"])
             rd_kohm = to_internal(rd_in, form["rd_unit"])
             rs_kohm = to_internal(rs_in, form["rs_unit"])
+
+            # Transfer test point (for J1/J3 style checks)
+            if idss_ma > 0 and vp_v < 0:
+                vgs_test = shockley_id(idss_ma, vp_v, vgs_v)
+                vgs_test["vgs_v"] = vgs_v
+            else:
+                vgs_test = {
+                    "vgs_v": vgs_v,
+                    "id_ma": None,
+                    "status": "INVALID",
+                    "message": "Cannot compute transfer test point because IDSS/VP is invalid.",
+                }
 
             validation = validate_inputs(idss_ma, vp_v, vdd_v, rd_kohm, rs_kohm)
             if not validation.ok:
@@ -243,9 +260,12 @@ def index():
     else:
         idss_ma = float(defaults["idss"])
         vp_v = float(defaults["vp"])
+        vgs_v = float(defaults["vgs"])
         vdd_v = float(defaults["vdd"])
         rd_kohm = float(defaults["rd"])
         rs_kohm = float(defaults["rs"])
+        vgs_test = shockley_id(idss_ma, vp_v, vgs_v)
+        vgs_test["vgs_v"] = vgs_v
         curve = transfer_curve(idss_ma, vp_v)
         q = solve_self_bias(vdd_v, rd_kohm, rs_kohm, idss_ma, vp_v)
         plot_svg = build_plot_svg(curve, q, rs_kohm, idss_ma, vp_v)
@@ -273,7 +293,7 @@ def index():
             ],
         }
 
-    return render_template("index.html", form=form, result=result, error=error, plot_svg=plot_svg)
+    return render_template("index.html", form=form, result=result, error=error, plot_svg=plot_svg, vgs_test=vgs_test)
 
 
 if __name__ == "__main__":

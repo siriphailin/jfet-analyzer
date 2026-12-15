@@ -9,7 +9,7 @@
 ## Scope
 - N-channel JFET เท่านั้น
 - DC analysis เท่านั้น (Transfer + Self-bias)
-- หน่วยคงที่: `mA, kΩ, V`
+- รองรับการเลือกหน่วยอินพุต (A/mA, V/mV, Ω/kΩ) โดยระบบจะแปลงเป็นหน่วยฐาน `mA, kΩ, V` ก่อนคำนวณ
 - ไม่ใช้ MOSFET / AC analysis / ngspice
 
 ## Model Assumptions
