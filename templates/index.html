@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>JFET Analyzer - N-channel Self-Bias</title>
+  <style>
+    body { font-family: Tahoma, Arial, sans-serif; margin: 0; background: #f4f7fa; color: #17344b; }
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 20px; }
+    h1 { margin: 0 0 6px; color: #103658; }
+    .sub { color: #486275; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    .card { background: #fff; border: 1px solid #cedde7; border-radius: 10px; padding: 16px; }
+    label { display: block; font-size: 14px; margin: 10px 0 4px; font-weight: 700; }
+    input { width: 100%; padding: 9px; border: 1px solid #b9ccd9; border-radius: 6px; box-sizing: border-box; }
+    button { margin-top: 14px; padding: 10px 14px; background: #103658; color: #fff; border: 0; border-radius: 6px; cursor: pointer; font-weight: 700; }
+    button:hover { background: #0b2944; }
+    .note { font-size: 13px; color: #486275; line-height: 1.6; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 8px; border-bottom: 1px solid #dbe7ef; text-align: left; }
+    th { background: #eef5f9; }
+    .status { padding: 10px 12px; border-radius: 6px; margin-bottom: 12px; font-weight: 700; }
+    .VALID { background: #e8f6ef; color: #1f6b45; border: 1px solid #bfe3cd; }
+    .WARNING { background: #fff4ea; color: #8a4b1f; border: 1px solid #f0d2b6; }
+    .INVALID { background: #fdebec; color: #9a2c2c; border: 1px solid #efcaca; }
+    .plot { overflow-x: auto; }
+    .kvs { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px 14px; }
+    .kv b { display: block; font-size: 12px; color: #486275; }
+    .kv span { font-size: 16px; }
+    code { background: #eef3f7; padding: 1px 4px; border-radius: 4px; }
+    @media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>JFET Analyzer (N-channel, Self-Bias DC)</h1>
+    <div class="sub">Transfer Characteristic (Shockley) + Self-Bias Q-point | หน่วยคงที่: mA, kΩ, V</div>
+
+    <div class="grid">
+      <div class="card">
+        <h3 style="margin-top:0;">Input Parameters</h3>
+        <form method="post">
+          <label for="idss_ma">IDSS (mA)</label>
+          <input id="idss_ma" name="idss_ma" type="number" step="any" value="{{ form.idss_ma }}" required>
+
+          <label for="vp_v">VP = VGS(off) (V, ต้อง &lt; 0)</label>
+          <input id="vp_v" name="vp_v" type="number" step="any" value="{{ form.vp_v }}" required>
+
+          <label for="vdd_v">VDD (V)</label>
+          <input id="vdd_v" name="vdd_v" type="number" step="any" value="{{ form.vdd_v }}" required>
+
+          <label for="rd_kohm">RD (kΩ)</label>
+          <input id="rd_kohm" name="rd_kohm" type="number" step="any" value="{{ form.rd_kohm }}" required>
+
+          <label for="rs_kohm">RS (kΩ)</label>
+          <input id="rs_kohm" name="rs_kohm" type="number" step="any" value="{{ form.rs_kohm }}" required>
+
+          <button type="submit">Calculate & Plot</button>
+        </form>
+
+        <p class="note" style="margin-top:14px;">
+          สมมติฐาน: N-channel JFET, DC self-bias, <code>IG ≈ 0</code>, <code>VG ≈ 0</code>, <code>VGS = -ID*RS</code>.<br>
+          ช่วง Shockley: <code>VP &lt;= VGS &lt;= 0</code>. ถ้า <code>VGS &lt;= VP</code> = cutoff, ถ้า <code>VGS &gt; 0</code> = นอก scope.
+        </p>
+      </div>
+
+      <div class="card">
+        {% if error %}
+          <div class="status INVALID">INVALID: {{ error }}</div>
+        {% endif %}
+
+        {% if result %}
+          <div class="status {{ result.status }}">{{ result.status }}: {{ result.message }}</div>
+
+          <h3 style="margin-top:0;">Q-point Result</h3>
+          <div class="kvs">
+            <div class="kv"><b>VGSQ</b><span>{{ result.vgsq_v }} V</span></div>
+            <div class="kv"><b>IDQ</b><span>{{ result.idq_ma }} mA</span></div>
+            <div class="kv"><b>VS = IDQ*RS</b><span>{{ result.vs_v }} V</span></div>
+            <div class="kv"><b>VD = VDD - IDQ*RD</b><span>{{ result.vd_v }} V</span></div>
+            <div class="kv"><b>VDS = VD-VS</b><span>{{ result.vds_v }} V</span></div>
+            <div class="kv"><b>Saturation limit (VGS-VP)</b><span>{{ result.vds_sat_limit_v }} V</span></div>
+          </div>
+
+          <p class="note" style="margin-top:10px;">
+            เงื่อนไขตรวจ Saturation (N-channel): <code>VDS &gt;= VGS - VP</code> →
+            <strong>{{ "PASS" if result.in_saturation else "FAIL / NOT SATURATED" }}</strong>
+          </p>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:18px;">
+      <h3 style="margin-top:0;">Transfer Curve + Load Line + Q-point</h3>
+      <div class="plot">{{ plot_svg | safe }}</div>
+    </div>
+
+    {% if result and result.sample_rows %}
+    <div class="card" style="margin-top:18px;">
+      <h3 style="margin-top:0;">Sample Transfer Points (Shockley)</h3>
+      <table>
+        <thead><tr><th>VGS (V)</th><th>ID (mA)</th><th>Note</th></tr></thead>
+        <tbody>
+          {% for row in result.sample_rows %}
+          <tr><td>{{ row.vgs_v }}</td><td>{{ row.id_ma }}</td><td>{{ row.note }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      <p class="note">ตารางนี้เป็นตัวอย่างจุดบนช่วง transfer curve (ไม่ใช่การแทนทุกจุด). ค่าจริงคำนวณจากสมการ Shockley ตามช่วงโมเดล.</p>
+    </div>
+    {% endif %}
+
+    <p class="note" style="margin-top:16px;">
+      Lab 05 ENG29 2121 — N-channel JFET DC model (idealized). ผลลัพธ์ใช้เพื่อการเรียนการสอน.
+    </p>
+  </div>
+</body>
+</html>

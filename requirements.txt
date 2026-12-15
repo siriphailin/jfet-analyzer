@@ -1,0 +1,2 @@
+Flask>=3.0
+# matplotlib is optional for this web version (plot is generated as SVG)
