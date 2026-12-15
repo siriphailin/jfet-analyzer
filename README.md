@@ -51,7 +51,7 @@ python -m pip install -r requirements.txt
 python app.py
 ```
 
-แล้วเปิดเบราว์เซอร์ไปที่: `http://127.0.0.1:5000`
+แล้วเปิดเบราว์เซอร์ไปที่: `http://127.0.0.1:5001/`
 
 ## Example Input (J4)
 - `IDSS = 8 mA`
