@@ -152,6 +152,36 @@
         <table>
           <tbody id="checkTable"></tbody>
         </table>
+
+        <h3>Parameter Sensitivity <span class="badge">อัปเดตอัตโนมัติเมื่อปรับค่า R</span></h3>
+      <p class="note">เมื่อปรับค่า <b>R</b> หรือพารามิเตอร์อื่นในข้อ 1 ตารางนี้จะอัปเดตอัตโนมัติ (คงค่าอื่นไว้) เพื่อดูการเปลี่ยนแปลงของ <b>IDQ, VGSQ, VDSQ</b> และ Status แถวสีส้มคือค่าปัจจุบัน</p>
+      <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+        <div>
+          <label for="sweepParam">พารามิเตอร์</label>
+          <select id="sweepParam">
+            <option value="rs">RS (kΩ)</option>
+            <option value="vg">VG (V)</option>
+            <option value="vdd">VDD (V)</option>
+            <option value="rd">RD (kΩ)</option>
+            <option value="r1">R1 (kΩ)</option>
+            <option value="r2">R2 (kΩ)</option>
+            <option value="rg">RG (kΩ)</option>
+            <option value="vt">VT (V)</option>
+            <option value="k">K (mA/V²)</option>
+            <option value="vp">VP (V)</option>
+            <option value="idss">IDSS (mA)</option>
+          </select>
+        </div>
+        <div><label for="sweepFrom">From</label><input id="sweepFrom" type="number" step="any"></div>
+        <div><label for="sweepTo">To</label><input id="sweepTo" type="number" step="any"></div>
+        <div><label for="sweepSteps">Steps</label><input id="sweepSteps" type="number" step="1" min="2" max="15" value="6"></div>
+      </div>
+      <div class="btns"><button class="primary" id="runSweep" type="button">สแกนช่วงที่กำหนดเอง</button></div>
+      <div style="overflow-x:auto;margin-top:10px;">
+        <table><thead><tr><th id="sweepColName">ค่า</th><th>IDQ (mA)</th><th>VGSQ (V)</th><th>VDSQ (V)</th><th>Status</th></tr></thead>
+        <tbody id="sweepBody"></tbody></table>
+      </div>
+      <p class="note" id="sweepNote"></p>
       </section>
     </div>
 
@@ -172,36 +202,6 @@
       <h2>5) วงจรอ้างอิง (สอดคล้องกับเคสที่เลือก)</h2>
       <div class="schem" id="schematicBox"></div>
       <p class="note" id="schemNote"></p>
-    </section>
-
-    <section class="card" style="margin-top:16px;">
-      <h2>6) Parameter Sensitivity Study <span class="badge">ปรับค่าแล้วดูทิศทาง Q</span></h2>
-      <p class="note">สแกนพารามิเตอร์ที่เลือกโดยคงค่าอื่นของเคสปัจจุบัน แล้วแสดงการเปลี่ยนแปลงของ <b>IDQ, VGSQ, VDSQ</b> และ Status</p>
-      <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
-        <div>
-          <label for="sweepParam">พารามิเตอร์</label>
-          <select id="sweepParam">
-            <option value="rs">RS (kΩ)</option>
-            <option value="vg">VG (V)</option>
-            <option value="vdd">VDD (V)</option>
-            <option value="rd">RD (kΩ)</option>
-            <option value="r2">R2 (kΩ)</option>
-            <option value="vt">VT (V)</option>
-            <option value="k">K (mA/V²)</option>
-            <option value="vp">VP (V)</option>
-            <option value="idss">IDSS (mA)</option>
-          </select>
-        </div>
-        <div><label for="sweepFrom">From</label><input id="sweepFrom" type="number" step="any"></div>
-        <div><label for="sweepTo">To</label><input id="sweepTo" type="number" step="any"></div>
-        <div><label for="sweepSteps">Steps</label><input id="sweepSteps" type="number" step="1" min="2" max="15" value="6"></div>
-      </div>
-      <div class="btns"><button class="primary" id="runSweep" type="button">รัน Sensitivity Sweep</button></div>
-      <div style="overflow-x:auto;margin-top:10px;">
-        <table><thead><tr><th id="sweepColName">ค่า</th><th>IDQ (mA)</th><th>VGSQ (V)</th><th>VDSQ (V)</th><th>Status</th></tr></thead>
-        <tbody id="sweepBody"></tbody></table>
-      </div>
-      <p class="note" id="sweepNote"></p>
     </section>
 
     <div class="footer">
@@ -1033,6 +1033,7 @@
     // schematic
     $('schematicBox').innerHTML = renderSchematic(res);
     $('schemNote').innerHTML = schemNote(res);
+    syncSensitivity();
   }
 
   function inputSummary(p,c){
@@ -1330,72 +1331,87 @@
     // enclosure hint
     return s;
   }
-  // ---------- Sensitivity ----------
-  function sweepDefaults(){
-    const p = readInputs(), c = getCase();
-    let key='rs', from=0.2, to=2.0;
-    if (c.bias==='fixed') { key=(c.device==='EMOS'?'vg':'vg'); from=(c.device==='EMOS'?p.vt-0.5:p.vp); to=(c.device==='EMOS'?p.vt+4:0.5); }
-    else if (c.bias==='divider') { key='r2'; from=50; to=400; }
-    else if (c.bias==='feedback') { key='rd'; from=0.5; to=4; }
-    else { key='rs'; from=0.2; to=2.0; }
-    if (key==='vg' && c.device==='JFET') { from=Math.min(p.vp, -2); to=0; }
-    $('sweepParam').value = key;
-    $('sweepFrom').value = fmt(from,3);
-    $('sweepTo').value = fmt(to,3);
-    $('sweepSteps').value = 6;
-    $('sweepColName').textContent = key + ' (' + ({rs:'kΩ',rd:'kΩ',r2:'kΩ',vg:'V',vdd:'V',vt:'V',k:'mA/V²',vp:'V',idss:'mA'}[key]||'') + ')';
+  // ---------- Sensitivity (live inside Section 2) ----------
+  const SWEEP_UNITS = {rs:'kΩ',rd:'kΩ',r1:'kΩ',r2:'kΩ',rg:'kΩ',vg:'V',vdd:'V',vt:'V',k:'mA/V²',vp:'V',idss:'mA'};
+  function defaultSweepKey(c){
+    if (c.bias==='self') return 'rs';
+    if (c.bias==='divider') return 'r2';
+    if (c.bias==='feedback') return 'rd';
+    return 'vg';
   }
-  function runSweep(){
-    const key = $('sweepParam').value;
-    const from = parseFloat($('sweepFrom').value), to = parseFloat($('sweepTo').value);
-    const steps = Math.max(2, Math.min(15, parseInt($('sweepSteps').value,10)||6));
-    if (!Number.isFinite(from) || !Number.isFinite(to)) { $('sweepNote').textContent='กรอก From/To ให้เป็นตัวเลข'; return; }
-    const c = getCase();
-    const orig = readInputs();
-    const rows=[];
-    for(let i=0;i<steps;i++){
-      const val = from + (to-from)*i/(steps-1);
-      const p = {...c.defaults, ...orig, [key]:val};
-      window.__injectP = p;
+  function autoValues(key, p){
+    const v = Number(p[key]);
+    if (!Number.isFinite(v)) { const vals=[0,0.5,1,1.5,2,2.5]; return {vals, from:vals[0], to:vals[vals.length-1]}; }
+    let vals;
+    if (SWEEP_UNITS[key]==='kΩ' && v>0) vals = [0.25,0.5,0.75,1,1.5,2].map(m=>v*m);
+    else { const span=Math.max(Math.abs(v)*0.75,1); vals=[-1,-0.5,-0.25,0,0.25,0.5,1].map(m=>v+m*span); }
+    return {vals, from:vals[0], to:vals[vals.length-1]};
+  }
+  function renderSensitivityTable(key, values, auto, from, to){
+    const c = getCase(), orig = readInputs(), rows = [];
+    for(const val of values){
+      window.__injectP = {...orig, [key]:val};
       const r = computeCase(c);
       delete window.__injectP;
       rows.push({val, r});
     }
-    $('sweepColName').textContent = key + ' (' + ({rs:'kΩ',rd:'kΩ',r2:'kΩ',vg:'V',vdd:'V',vt:'V',k:'mA/V²',vp:'V',idss:'mA'}[key]||'') + ')';
-    $('sweepBody').innerHTML = rows.map(x=>{
-      const q=x.r.q||{};
-      return `<tr><td>${fmt(x.val,4)}</td><td>${fmt(q.idq)}</td><td>${fmt(q.vgsq)}</td><td>${fmt(q.vdsq)}</td><td>${escapeXml(x.r.status)}</td></tr>`;
+    const cur = Number(orig[key]);
+    let nearest = rows.findIndex(x=>Math.abs(x.val-cur)<1e-9);
+    if (nearest<0) { nearest=0; rows.forEach((x,i)=>{ if (Math.abs(x.val-cur) < Math.abs(rows[nearest].val-cur)) nearest=i; }); }
+    $('sweepColName').textContent = key + ' (' + (SWEEP_UNITS[key]||'') + ')';
+    $('sweepBody').innerHTML = rows.map((x,i)=>{
+      const q = x.r.q||{}, isCur = (i===nearest);
+      const badge = isCur ? ' <b>(ปัจจุบัน)</b>' : '';
+      return `<tr${isCur?' style="background:#fff5e8"':''}><td>${fmt(x.val,4)}${badge}</td><td>${fmt(q.idq)}</td><td>${fmt(q.vgsq)}</td><td>${fmt(q.vdsq)}</td><td>${escapeXml(x.r.status)}</td></tr>`;
     }).join('');
     const valid = rows.filter(x=>x.r.q && Number.isFinite(x.r.q.idq));
-    let dir='ไม่มีจุดที่คำนวณได้ในช่วงนี้';
+    let dir = 'ไม่มีจุดที่คำนวณได้ในช่วงนี้';
     if (valid.length>=2) {
       const a=valid[0].r.q.idq, b=valid[valid.length-1].r.q.idq, d=b-a;
       dir = Math.abs(d)<1e-6 ? 'IDQ แทบไม่เปลี่ยน' : `IDQ ${d>0?'เพิ่มขึ้น':'ลดลง'} (${fmt(a)} → ${fmt(b)} mA)`;
     } else if (valid.length===1) {
       dir = `มีจุดที่คำนวณได้เพียง 1 ค่า (IDQ=${fmt(valid[0].r.q.idq)} mA)`;
     }
-    $('sweepNote').innerHTML = `<b>แนวโน้ม:</b> เมื่อ ${escapeXml(key)} เพิ่มจาก ${fmt(from,3)} เป็น ${fmt(to,3)} → ${escapeXml(dir)}. ตรวจจุดที่สถานะเปลี่ยนเป็น CUTOFF/WARNING เพื่ออธิบายขีดจำกัดของโมเดล.`;
-    setInputs(orig); render();
+    const prefix = auto ? '<b>อัปเดตอัตโนมัติตามค่าที่ปรับ:</b> ' : '<b>ช่วงที่กำหนดเอง:</b> ';
+    $('sweepNote').innerHTML = prefix + `เมื่อ ${escapeXml(key)} เพิ่มจาก ${fmt(from,3)} เป็น ${fmt(to,3)} → ${escapeXml(dir)}. ตรวจจุดที่สถานะเปลี่ยนเป็น CUTOFF/WARNING เพื่ออธิบายขีดจำกัดของโมเดล.`;
+  }
+  function syncSensitivity(){
+    const c = getCase(), p = readInputs(), touched = window.__lastTouched;
+    const key = (touched && SWEEP_UNITS[touched] && Object.prototype.hasOwnProperty.call(p,touched)) ? touched : defaultSweepKey(c);
+    $('sweepParam').value = key;
+    const {vals, from, to} = autoValues(key, p);
+    $('sweepFrom').value = fmt(from,3);
+    $('sweepTo').value = fmt(to,3);
+    $('sweepSteps').value = vals.length;
+    renderSensitivityTable(key, vals, true, from, to);
+  }
+  function runSweep(){
+    const key = $('sweepParam').value;
+    const from = parseFloat($('sweepFrom').value), to = parseFloat($('sweepTo').value);
+    const steps = Math.max(2, Math.min(15, parseInt($('sweepSteps').value,10)||6));
+    if (!Number.isFinite(from) || !Number.isFinite(to)) { $('sweepNote').textContent='กรอก From/To ให้เป็นตัวเลข'; return; }
+    const values=[];
+    for(let i=0;i<steps;i++) values.push(from+(to-from)*i/(steps-1));
+    renderSensitivityTable(key, values, false, from, to);
   }
   function applyDemo(kind){
     const c = getCase();
     const p = {...c.defaults};
     if (kind==='lowVdd') {
-      $('caseSel').value='EE02'; const c2=CASES.EE02; setInputs({...c2.defaults, vdd:4});
+      $('caseSel').value='EE02'; const c2=CASES.EE02; setInputs({...c2.defaults, vdd:4}); window.__lastTouched='vdd';
       $('caseDesc').innerHTML = `<b>ตัวอย่าง Model Limit:</b> ลด VDD ของ JFET Self-Bias ให้ 4 V จน VDS < VGS-VP → ระบบต้องแจ้ง WARNING (ห้ามยืนยัน MODEL_VALID)`;
       render(); return;
     }
     if (kind==='cutoff') {
-      $('caseSel').value='EE07'; const c2=CASES.EE07; setInputs({...c2.defaults, vg:1.0});
+      $('caseSel').value='EE07'; const c2=CASES.EE07; setInputs({...c2.defaults, vg:1.0}); window.__lastTouched='vg';
       render(); return;
     }
     if (kind==='jfetPos') {
-      $('caseSel').value='EE01'; const c2=CASES.EE01; setInputs({...c2.defaults, vg:0.5});
+      $('caseSel').value='EE01'; const c2=CASES.EE01; setInputs({...c2.defaults, vg:0.5}); window.__lastTouched='vg';
       render(); return;
     }
     if (kind==='rsSweep') {
-      p.rs = p.rs + 0.5; setInputs(p);
-      $('sweepFrom').value = '0'; $('sweepTo').value = '3'; $('sweepSteps').value='7'; $('sweepParam').value='rs';
+      p.rs = p.rs + 0.5; setInputs(p); window.__lastTouched='rs';
       render();
     }
   }
@@ -1418,26 +1434,27 @@
     sel.addEventListener('change', () => {
       const c = getCase();
       setInputs(c.defaults);
+      window.__lastTouched = null;
       updateFieldVisibility();
       render();
     });
-    $('calcBtn').addEventListener('click', render);
+    $('calcBtn').addEventListener('click', () => { window.__lastTouched = null; render(); });
     $('resetBtn').addEventListener('click', () => {
       const c = getCase();
       setInputs(c.defaults);
+      window.__lastTouched = null;
       render();
     });
 
-    // live update on input change (debounced)
+    // live update on input change (debounced) + auto sensitivity on the touched parameter
     let t=null;
     document.querySelectorAll('input:not([id^="sweep"])').forEach(inp => {
-      inp.addEventListener('input', () => { clearTimeout(t); t=setTimeout(render, 250); });
-      inp.addEventListener('change', () => { clearTimeout(t); render(); });
+      inp.addEventListener('input', () => { window.__lastTouched = inp.id; clearTimeout(t); t=setTimeout(render, 250); });
+      inp.addEventListener('change', () => { window.__lastTouched = inp.id; clearTimeout(t); render(); });
     });
     $('runSweep').addEventListener('click', runSweep);
-    $('sweepParam').addEventListener('change', sweepDefaults);
+    $('sweepParam').addEventListener('change', () => { window.__lastTouched = $('sweepParam').value; syncSensitivity(); });
     document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => applyDemo(btn.dataset.demo)));
-    sweepDefaults();
   }
 
   // ---------- Minimal self-tests (console) ----------

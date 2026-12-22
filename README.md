@@ -20,7 +20,7 @@
 2. หรือรัน local server แล้วเปิด http://localhost:8000:
    - python -m http.server 8000 (ในโฟลเดอร์โปรเจกต์)
 
-> หมายเหตุ: โค้ด Lab 5 เดิม (Flask + Python model) ยังคงอยู่ใน pp.py, src/, 	emplates/ เพื่อรักษาประวัติการต่อยอดจาก Lab 5
+> หมายเหตุ: โค้ด Lab 5 เดิม (Flask + Python model) ยังคงอยู่ใน app.py, src/, templates/ เพื่อรักษาประวัติการต่อยอดจาก Lab 5
 
 ## ตัวอย่างค่าอ้างอิง (จากใบงาน)
 - EE02 JFET Self: VDD=15,RD=2,RS=1,IDSS=8,VP=-4  -> IDQ~2mA, VGSQ~-2V, VDSQ~9V
@@ -38,6 +38,6 @@
 - DC ideal: IG ≈ 0, ใช้ mA·kΩ = V
 
 ## หลักฐานและเครื่องมือช่วยตรวจในเว็บ
-- **Parameter Sensitivity Sweep (section 6):** เลือกพารามิเตอร์ (RS, VG, VDD, RD, R2, VT, K, VP, IDSS) แล้วสแกนช่วงค่าเพื่อดูทิศทางการเปลี่ยนของ `IDQ, VGSQ, VDSQ` และจุดที่สถานะเปลี่ยน
+- **Parameter Sensitivity (ในข้อ 2):** อัปเดตอัตโนมัติเมื่อปรับค่า R (RS, RD, R1, R2, RG) หรือพารามิเตอร์อื่น แสดง `IDQ, VGSQ, VDSQ` และ Status รอบค่าปัจจุบัน (แถวสีส้ม) พร้อมปุ่มสแกนช่วงที่กำหนดเอง
 - **ปุ่มตัวอย่างข้อจำกัดโมเดล:** `Low VDD → Region fail`, `VG ≤ VT → Cutoff`, `JFET VGS > 0`, `เพิ่ม RS`
 - **Self-test ใน browser console (DevTools):** ตรวจเคสอ้างอิง EE02/EE07/EE09, cutoff และ low-VDD warning
