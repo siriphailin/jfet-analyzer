@@ -63,10 +63,6 @@
     .chip{padding:5px 9px;border:1px solid #c9dce8;background:#f2f8fc;border-radius:999px;font-size:12px;color:#1f567d;cursor:pointer;font-weight:700}
     .chip:hover{background:#e3f0f8}
     .chip.warn{border-color:#f0d2b6;background:#fff4ea;color:#8a4b1f}
-    .footbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-    .footbtns button{padding:7px 11px;font-size:13px;background:#eaf2f7;color:var(--navy);border:1px solid #c9dce8;border-radius:7px;font-weight:700;cursor:pointer}
-    .footbtns button:hover{background:#dceaf3}
-    .footbtns button.dl{background:#eaf6f2;border-color:#b7ded6;color:#0a5b54}
     .small{font-size:12px}
     .footer{margin-top:18px;font-size:12px;color:var(--muted)}
     @media (max-width:1100px){.layout{grid-template-columns:1fr}.plots{grid-template-columns:1fr}.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -179,26 +175,7 @@
     </section>
 
     <section class="card" style="margin-top:16px;">
-      <h2>6) หลักฐานตรวจสอบอัตโนมัติ: Coverage + Equation Consistency (ทุกวงจร)</h2>
-      <p class="note">คำนวณทุกเคสจากค่าตั้งต้นอ้างอิง ตรวจความสอดคล้องของสมการอุปกรณ์กับจุด Q (<code>|ID_model(VGSQ) − IDQ|</code>) และ Drain KVL (<code>|VDD − IDQ(RD+RS) − VDSQ|</code>) พร้อมสถานะ Operating Region</p>
-      <div style="overflow-x:auto;">
-        <table>
-          <thead><tr><th>Case</th><th>Device / Bias</th><th>IDQ (mA)</th><th>VGSQ (V)</th><th>VDSQ (V)</th><th>สมการ Residual (mA)</th><th>KVL Residual (V)</th><th>Status</th></tr></thead>
-          <tbody id="evidenceBody"></tbody>
-        </table>
-      </div>
-      <div class="footbtns">
-        <button type="button" id="refreshEvidence">รีเฟรชตารางหลักฐาน</button>
-        <button type="button" class="dl" id="downloadEvidence">ดาวน์โหลด CSV</button>
-        <button type="button" class="dl" id="downloadTransfer">ดาวน์โหลดกราฟ Transfer (SVG)</button>
-        <button type="button" class="dl" id="downloadLoad">ดาวน์โหลดกราฟ Load Line (SVG)</button>
-        <button type="button" id="copySummary">คัดลอกสรุปผลเคสปัจจุบัน</button>
-      </div>
-      <p class="note" id="evidenceNote"></p>
-    </section>
-
-    <section class="card" style="margin-top:16px;">
-      <h2>7) Parameter Sensitivity Study <span class="badge">ปรับค่าแล้วดูทิศทาง Q</span></h2>
+      <h2>6) Parameter Sensitivity Study <span class="badge">ปรับค่าแล้วดูทิศทาง Q</span></h2>
       <p class="note">สแกนพารามิเตอร์ที่เลือกโดยคงค่าอื่นของเคสปัจจุบัน แล้วแสดงการเปลี่ยนแปลงของ <b>IDQ, VGSQ, VDSQ</b> และ Status</p>
       <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
         <div>
@@ -1353,85 +1330,7 @@
     // enclosure hint
     return s;
   }
-  // ---------- Evidence / Export / Sensitivity ----------
-  function equationResidual(res) {
-    const p = res.p || {}, q = res.q || {}, c = res.c;
-    if (!Number.isFinite(q.idq) || !Number.isFinite(q.vgsq)) return null;
-    let idModel = null;
-    if (isDepletion(c.device)) {
-      if (q.vgsq > p.vp + 1e-9) idModel = p.idss * Math.pow(1 - q.vgsq/p.vp, 2);
-      else idModel = 0;
-    } else {
-      idModel = (q.vgsq > p.vt) ? p.k * Math.pow(q.vgsq - p.vt, 2) : 0;
-    }
-    return Math.abs(idModel - q.idq);
-  }
-  function kvlResidual(res){
-    const p=res.p||{}, q=res.q||{};
-    if (!Number.isFinite(q.idq) || !Number.isFinite(q.vdsq)) return null;
-    return Math.abs(p.vdd - q.idq*(p.rd+p.rs) - q.vdsq);
-  }
-  function buildEvidence() {
-    return CASE_ORDER.map(id => {
-      const c = CASES[id];
-      const r = computeCase(c); // uses readInputs() shimmed below for evidence
-      return {id, c, r, eqRes:equationResidual(r), kvlRes:kvlResidual(r)};
-    });
-  }
-  let __evidenceRows = [];
-  function refreshEvidence() {
-    const saved = readInputs();
-    const savedCase = $('caseSel').value;
-    __evidenceRows = CASE_ORDER.map(id => {
-      const c = CASES[id];
-      // temporarily override readInputs so computeCase uses this case defaults
-      const orig = computeCase;
-      const r = (function(){
-        const p = c.defaults;
-        // evaluate computeCase with injected p via closure override
-        window.__injectP = p;
-        return computeCase(c);
-      })();
-      delete window.__injectP;
-      return {id, c, r, eqRes:equationResidual(r), kvlRes:kvlResidual(r)};
-    });
-    $('evidenceBody').innerHTML = __evidenceRows.map(row => {
-      const q = row.r.q || {};
-      const bad = (row.eqRes!==null && row.eqRes > 0.02) || (row.kvlRes!==null && row.kvlRes > 0.02);
-      return `<tr>
-        <td><b>${escapeXml(row.c.name)}</b></td>
-        <td>${escapeXml(row.c.device)} / ${escapeXml(row.c.bias)}</td>
-        <td>${fmt(q.idq)}</td><td>${fmt(q.vgsq)}</td><td>${fmt(q.vdsq)}</td>
-        <td>${fmt(row.eqRes,3)}${bad?' ⚠':''}</td><td>${fmt(row.kvlRes,3)}${bad?' ⚠':''}</td>
-        <td><span class="status ${row.r.status}" style="display:inline-block;padding:2px 8px;margin:0;font-size:12px;">${row.r.status}</span></td>
-      </tr>`;
-    }).join('');
-    $('evidenceNote').innerHTML = `ตรวจสอบแล้ว ${__evidenceRows.length} เคส · ทุกเคสใช้ input ตั้งต้นอ้างอิงของเคสนั้น (ไม่ขึ้นกับค่าที่กำลังปรับในหน้าหลัก) · Residual ควรใกล้ 0 (ทศนิยม 3 ตำแหน่ง) หากมากแสดงว่าไม่ใช่จุดตัดที่สอดคล้อง`;
-    // restore current view
-    setInputs(saved);
-    $('caseSel').value = savedCase;
-    updateFieldVisibility();
-    render();
-    return __evidenceRows;
-  }
-  function downloadText(filename, text, mime='text/plain;charset=utf-8') {
-    const blob = new Blob([text], {type:mime});
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url; a.download = filename;
-    document.body.appendChild(a); a.click(); a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url), 1000);
-  }
-  function exportEvidenceCsv() {
-    if (!__evidenceRows.length) refreshEvidence();
-    const head = ['circuit','device','bias','IDQ_mA','VGSQ_V','VDSQ_V','VG_V','VS_V','VD_V','eq_residual_mA','kvl_residual_V','status','warnings'];
-    const lines = [head.join(',')];
-    for (const row of __evidenceRows) {
-      const q=row.r.q||{}, w=(row.r.warnings||[]).join(' | ').replace(/"/g,'""');
-      lines.push([row.c.name,row.c.device,row.c.bias,fmt(q.idq),fmt(q.vgsq),fmt(q.vdsq),fmt(q.vg),fmt(q.vs),fmt(q.vd),fmt(row.eqRes,3),fmt(row.kvlRes,3),row.r.status,'"'+w+'"'].join(','));
-    }
-    downloadText('fet_evidence_circuits.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
-  }
+  // ---------- Sensitivity ----------
   function sweepDefaults(){
     const p = readInputs(), c = getCase();
     let key='rs', from=0.2, to=2.0;
@@ -1535,31 +1434,10 @@
       inp.addEventListener('input', () => { clearTimeout(t); t=setTimeout(render, 250); });
       inp.addEventListener('change', () => { clearTimeout(t); render(); });
     });
-    // evidence / export / sensitivity
-    $('refreshEvidence').addEventListener('click', refreshEvidence);
-    $('downloadEvidence').addEventListener('click', exportEvidenceCsv);
-    $('downloadTransfer').addEventListener('click', () => downloadText('transfer_bias_Q.svg', $('plotTransfer').innerHTML, 'image/svg+xml;charset=utf-8'));
-    $('downloadLoad').addEventListener('click', () => downloadText('drain_load_line_Q.svg', $('plotLoad').innerHTML, 'image/svg+xml;charset=utf-8'));
-    $('copySummary').addEventListener('click', () => {
-      const res = window.__lastRes || {};
-      const q = res.q||{}, c = res.c||{}, p = res.p||{};
-      const txt = [
-        `${c.name} (${deviceLabel(c.device)})`,
-        inputSummary(p,c),
-        `IDQ=${fmt(q.idq)} mA, VGSQ=${fmt(q.vgsq)} V, VDSQ=${fmt(q.vdsq)} V`,
-        `VG=${fmt(q.vg)} V, VS=${fmt(q.vs)} V, VD=${fmt(q.vd)} V`,
-        `Status=${res.status}`, `Region: ${res.regionText}`,
-        (res.warnings||[]).length ? `Warnings: ${res.warnings.join(' | ')}` : 'No warnings'
-      ].join('\n');
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(txt).then(()=>alert('คัดลอกสรุปผลแล้ว')).catch(()=>prompt('คัดลอกข้อความนี้:', txt));
-      } else prompt('คัดลอกข้อความนี้:', txt);
-    });
     $('runSweep').addEventListener('click', runSweep);
     $('sweepParam').addEventListener('change', sweepDefaults);
     document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => applyDemo(btn.dataset.demo)));
     sweepDefaults();
-    refreshEvidence();
   }
 
   // ---------- Minimal self-tests (console) ----------

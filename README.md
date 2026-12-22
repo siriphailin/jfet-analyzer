@@ -38,8 +38,6 @@
 - DC ideal: IG ≈ 0, ใช้ mA·kΩ = V
 
 ## หลักฐานและเครื่องมือช่วยตรวจในเว็บ
-- **ตารางหลักฐานอัตโนมัติ (-section 6):** รัน EE01–EE09 จากค่าตั้งต้นอ้างอิง พร้อมตรวจ `Equation Residual = |ID_model(VGSQ) − IDQ|` และ `KVL Residual = |VDD − IDQ(RD+RS) − VDSQ|` (ควรเป็น 0) รวมถึงสถานะ `VALID / CUTOFF / WARNING`
-- **ปุ่ม Export:** ดาวน์โหลดตารางหลักฐานเป็น CSV, ดาวน์โหลดกราฟ Transfer/Bias และ Drain Load Line เป็น SVG, คัดลอกสรุปผลเคสปัจจุบัน
-- **Parameter Sensitivity Sweep (section 7):** เลือกพารามิเตอร์ (RS, VG, VDD, RD, R2, VT, K, VP, IDSS) แล้วสแกนช่วงค่าเพื่อดูทิศทางการเปลี่ยนของ `IDQ, VGSQ, VDSQ` และจุดที่สถานะเปลี่ยน
+- **Parameter Sensitivity Sweep (section 6):** เลือกพารามิเตอร์ (RS, VG, VDD, RD, R2, VT, K, VP, IDSS) แล้วสแกนช่วงค่าเพื่อดูทิศทางการเปลี่ยนของ `IDQ, VGSQ, VDSQ` และจุดที่สถานะเปลี่ยน
 - **ปุ่มตัวอย่างข้อจำกัดโมเดล:** `Low VDD → Region fail`, `VG ≤ VT → Cutoff`, `JFET VGS > 0`, `เพิ่ม RS`
 - **Self-test ใน browser console (DevTools):** ตรวจเคสอ้างอิง EE02/EE07/EE09, cutoff และ low-VDD warning
