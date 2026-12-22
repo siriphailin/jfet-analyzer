@@ -85,7 +85,7 @@
     <div class="layout">
       <section class="card">
         <h2>1) เลือกอุปกรณ์และวงจรไบอัส</h2>
-        <label for="caseSel">Case (EE01–EE09)</label>
+        <label for="caseSel">Case</label>
         <select id="caseSel"></select>
         <div id="caseDesc" class="hint" style="margin-top:8px;"></div>
 
@@ -179,7 +179,7 @@
     </section>
 
     <section class="card" style="margin-top:16px;">
-      <h2>6) หลักฐานตรวจสอบอัตโนมัติ: Coverage + Equation Consistency (EE01–EE09)</h2>
+      <h2>6) หลักฐานตรวจสอบอัตโนมัติ: Coverage + Equation Consistency (ทุกวงจร)</h2>
       <p class="note">คำนวณทุกเคสจากค่าตั้งต้นอ้างอิง ตรวจความสอดคล้องของสมการอุปกรณ์กับจุด Q (<code>|ID_model(VGSQ) − IDQ|</code>) และ Drain KVL (<code>|VDD − IDQ(RD+RS) − VDSQ|</code>) พร้อมสถานะ Operating Region</p>
       <div style="overflow-x:auto;">
         <table>
@@ -259,7 +259,7 @@
       desc:'Depletion MOSFET N-channel, Fixed Bias: ใช้ Shockley model ได้ทั้ง VGS ลบ/ศูนย์/บวก (ตามช่วงโมเดล). ตัวอย่างนี้ VGS=+1V.',
       defaults:{ vdd:15, vg:1, rd:0.5, rs:0, r1:0, r2:0, rg:10000, idss:8, vp:-4, vt:2, k:1 } },
     EE05: { id:'EE05', device:'DMOS', bias:'self', name:'d-MOSFET Self-Bias',
-      desc:'Depletion MOSFET N-channel, Self-Bias: เหมือน JFET self-bias (VGS ลบ) แต่ d-MOSFET ยังสามารถใช้กรณีอื่นได้; ค่านี้เทียบกับ EE02.',
+      desc:'Depletion MOSFET N-channel, Self-Bias: เหมือน JFET self-bias (VGS ลบ) แต่ d-MOSFET ยังสามารถใช้กรณีอื่นได้; ค่านี้เทียบกับ JFET Self-Bias.',
       defaults:{ vdd:15, vg:0, rd:2, rs:1, r1:0, r2:0, rg:10000, idss:8, vp:-4, vt:2, k:1 } },
     EE06: { id:'EE06', device:'DMOS', bias:'divider', name:'d-MOSFET Voltage-Divider Bias',
       desc:'Depletion MOSFET N-channel, Voltage Divider: VG จาก R1-R2 และ VGS = VG - ID*RS (อาจเป็นบวกหรือลบได้ตามจุดตัด).',
@@ -692,7 +692,7 @@
     $('emosParams').style.display = (!isDepletion(dev)) ? '' : 'none';
 
     // labels / hints
-    $('caseDesc').innerHTML = `<b>${c.id} — ${c.name}</b><br>${c.desc}`;
+    $('caseDesc').innerHTML = `<b>${c.name}</b><br>${c.desc}`;
     if (bias === 'fixed') $('modelHint').innerHTML = `Fixed bias: กำหนด VG โดยตรง. ${dev==='EMOS'?'ต้อง VG > VT':'JFET ต้อง VG <= 0; d-MOSFET ใช้ VG ได้ทั้งลบ/บวกตามโมเดล'}.`;
     else if (bias === 'self') $('modelHint').innerHTML = `Self-bias: VG≈0 ผ่าน RG, VGS = -ID*RS. ใช้กับ JFET/d-MOSFET.`;
     else if (bias === 'divider') $('modelHint').innerHTML = `Voltage divider: VG = VDD·R2/(R1+R2), VGS = VG - ID*RS (สมมติ IG≈0).`;
@@ -760,7 +760,7 @@
     if (x0 >= ml && x0 <= ml+pw) s += `<line x1="${x0}" y1="${mt}" x2="${x0}" y2="${mt+ph}" stroke="#6b8596" stroke-width="1.4"/>`;
     // ticks labels
     for(const xv of xTicks){ const X=sx(xv); s+=`<line x1="${X}" y1="${y0}" x2="${X}" y2="${y0+5}" stroke="#6b8596"/>`;
-      s+=`<text x="${X}" y="${clamp(y0+20,H-6)}" text-anchor="middle" font-size="11" fill="#35546a">${fmt(xv,3)}</text>`; }
+      s+=`<text x="${X}" y="${clamp(y0+20,mt+14,H-6)}" text-anchor="middle" font-size="11" fill="#35546a">${fmt(xv,3)}</text>`; }
     for(const yv of yTicks){ const Y=sy(yv); s+=`<line x1="${ml-5}" y1="${Y}" x2="${ml}" y2="${Y}" stroke="#6b8596"/>`;
       s+=`<text x="${ml-8}" y="${Y+4}" text-anchor="end" font-size="11" fill="#35546a">${fmt(yv,3)}</text>`; }
     s += `<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="#17344b">VGS (V)</text>`;
@@ -958,7 +958,7 @@
     s += `<line x1="${ml}" y1="${y0}" x2="${ml+pw}" y2="${y0}" stroke="#6b8596" stroke-width="1.4"/>`;
     s += `<line x1="${x0}" y1="${mt}" x2="${x0}" y2="${mt+ph}" stroke="#6b8596" stroke-width="1.4"/>`;
     for(const xv of xTicks){ const X=sx(xv); s+=`<line x1="${X}" y1="${y0}" x2="${X}" y2="${y0+5}" stroke="#6b8596"/>`;
-      s+=`<text x="${X}" y="${clamp(y0+20,H-6)}" text-anchor="middle" font-size="11" fill="#35546a">${fmt(xv,3)}</text>`; }
+      s+=`<text x="${X}" y="${clamp(y0+20,mt+14,H-6)}" text-anchor="middle" font-size="11" fill="#35546a">${fmt(xv,3)}</text>`; }
     for(const yv of yTicks){ const Y=sy(yv); s+=`<line x1="${ml-5}" y1="${Y}" x2="${ml}" y2="${Y}" stroke="#6b8596"/>`;
       s+=`<text x="${ml-8}" y="${Y+4}" text-anchor="end" font-size="11" fill="#35546a">${fmt(yv,3)}</text>`; }
     s += `<text x="${ml+pw/2}" y="${H-8}" text-anchor="middle" font-size="13" fill="#17344b">VDS (V)</text>`;
@@ -1104,7 +1104,7 @@
     const xR2=150;
     let s='';
     s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fbfdff"/>`;
-    s+=`<text x="20" y="28" font-size="15" font-weight="700" fill="#103658">${escapeXml(c.id)} ${escapeXml(c.name)} — schematic (DC)</text>`;
+    s+=`<text x="20" y="28" font-size="15" font-weight="700" fill="#103658">${escapeXml(c.name)} — schematic (DC)</text>`;
 
     // VDD rail
     s+=wire(xD,yTop,xD,90);
@@ -1230,7 +1230,7 @@
     const xRg=170;
     let s='';
     s+=`<rect x="0" y="0" width="${W}" height="${H}" fill="#fbfdff"/>`;
-    s+=`<text x="20" y="28" font-size="15" font-weight="700" fill="#103658">${escapeXml(c.id)} ${escapeXml(c.name)} - schematic (DC)</text>`;
+    s+=`<text x="20" y="28" font-size="15" font-weight="700" fill="#103658">${escapeXml(c.name)} - schematic (DC)</text>`;
     // VDD
     s+=wire(xD,yTop,xD,90); s+=node(xD,yTop);
     s+=`<text x="${xD}" y="${yTop-10}" text-anchor="middle" font-size="13" font-weight="700" fill="#17344b">VDD=${fmt(p.vdd,4)}V</text>`;
@@ -1399,7 +1399,7 @@
       const q = row.r.q || {};
       const bad = (row.eqRes!==null && row.eqRes > 0.02) || (row.kvlRes!==null && row.kvlRes > 0.02);
       return `<tr>
-        <td><b>${row.id}</b></td>
+        <td><b>${escapeXml(row.c.name)}</b></td>
         <td>${escapeXml(row.c.device)} / ${escapeXml(row.c.bias)}</td>
         <td>${fmt(q.idq)}</td><td>${fmt(q.vgsq)}</td><td>${fmt(q.vdsq)}</td>
         <td>${fmt(row.eqRes,3)}${bad?' ⚠':''}</td><td>${fmt(row.kvlRes,3)}${bad?' ⚠':''}</td>
@@ -1424,13 +1424,13 @@
   }
   function exportEvidenceCsv() {
     if (!__evidenceRows.length) refreshEvidence();
-    const head = ['case','device','bias','IDQ_mA','VGSQ_V','VDSQ_V','VG_V','VS_V','VD_V','eq_residual_mA','kvl_residual_V','status','warnings'];
+    const head = ['circuit','device','bias','IDQ_mA','VGSQ_V','VDSQ_V','VG_V','VS_V','VD_V','eq_residual_mA','kvl_residual_V','status','warnings'];
     const lines = [head.join(',')];
     for (const row of __evidenceRows) {
       const q=row.r.q||{}, w=(row.r.warnings||[]).join(' | ').replace(/"/g,'""');
-      lines.push([row.id,row.c.device,row.c.bias,fmt(q.idq),fmt(q.vgsq),fmt(q.vdsq),fmt(q.vg),fmt(q.vs),fmt(q.vd),fmt(row.eqRes,3),fmt(row.kvlRes,3),row.r.status,'"'+w+'"'].join(','));
+      lines.push([row.c.name,row.c.device,row.c.bias,fmt(q.idq),fmt(q.vgsq),fmt(q.vdsq),fmt(q.vg),fmt(q.vs),fmt(q.vd),fmt(row.eqRes,3),fmt(row.kvlRes,3),row.r.status,'"'+w+'"'].join(','));
     }
-    downloadText('fet_evidence_EE01-EE09.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
+    downloadText('fet_evidence_circuits.csv','\ufeff'+lines.join('\r\n'),'text/csv;charset=utf-8');
   }
   function sweepDefaults(){
     const p = readInputs(), c = getCase();
@@ -1467,11 +1467,13 @@
       const q=x.r.q||{};
       return `<tr><td>${fmt(x.val,4)}</td><td>${fmt(q.idq)}</td><td>${fmt(q.vgsq)}</td><td>${fmt(q.vdsq)}</td><td>${escapeXml(x.r.status)}</td></tr>`;
     }).join('');
-    const first=rows[0].r.q, last=rows[rows.length-1].r.q;
-    let dir='';
-    if (Number.isFinite(first.idq)&&Number.isFinite(last.idq)) {
-      const d=last.idq-first.idq;
-      dir = Math.abs(d)<1e-6 ? 'IDQ แทบไม่เปลี่ยน' : `IDQ ${d>0?'เพิ่มขึ้น':'ลดลง'} (${fmt(first.idq)} → ${fmt(last.idq)} mA)`;
+    const valid = rows.filter(x=>x.r.q && Number.isFinite(x.r.q.idq));
+    let dir='ไม่มีจุดที่คำนวณได้ในช่วงนี้';
+    if (valid.length>=2) {
+      const a=valid[0].r.q.idq, b=valid[valid.length-1].r.q.idq, d=b-a;
+      dir = Math.abs(d)<1e-6 ? 'IDQ แทบไม่เปลี่ยน' : `IDQ ${d>0?'เพิ่มขึ้น':'ลดลง'} (${fmt(a)} → ${fmt(b)} mA)`;
+    } else if (valid.length===1) {
+      dir = `มีจุดที่คำนวณได้เพียง 1 ค่า (IDQ=${fmt(valid[0].r.q.idq)} mA)`;
     }
     $('sweepNote').innerHTML = `<b>แนวโน้ม:</b> เมื่อ ${escapeXml(key)} เพิ่มจาก ${fmt(from,3)} เป็น ${fmt(to,3)} → ${escapeXml(dir)}. ตรวจจุดที่สถานะเปลี่ยนเป็น CUTOFF/WARNING เพื่ออธิบายขีดจำกัดของโมเดล.`;
     setInputs(orig); render();
@@ -1481,7 +1483,7 @@
     const p = {...c.defaults};
     if (kind==='lowVdd') {
       $('caseSel').value='EE02'; const c2=CASES.EE02; setInputs({...c2.defaults, vdd:4});
-      $('caseDesc').innerHTML = `<b>ตัวอย่าง Model Limit:</b> ลด VDD ของ EE02 ให้ 4 V จน VDS < VGS-VP → ระบบต้องแจ้ง WARNING (ห้ามยืนยัน MODEL_VALID)`;
+      $('caseDesc').innerHTML = `<b>ตัวอย่าง Model Limit:</b> ลด VDD ของ JFET Self-Bias ให้ 4 V จน VDS < VGS-VP → ระบบต้องแจ้ง WARNING (ห้ามยืนยัน MODEL_VALID)`;
       render(); return;
     }
     if (kind==='cutoff') {
@@ -1506,7 +1508,7 @@
       const c = CASES[id];
       const opt = document.createElement('option');
       opt.value = id;
-      opt.textContent = `${id} — ${c.name}`;
+      opt.textContent = c.name;
       sel.appendChild(opt);
     });
     sel.value = 'EE02';
@@ -1542,7 +1544,7 @@
       const res = window.__lastRes || {};
       const q = res.q||{}, c = res.c||{}, p = res.p||{};
       const txt = [
-        `${c.id} ${c.name} (${deviceLabel(c.device)})`,
+        `${c.name} (${deviceLabel(c.device)})`,
         inputSummary(p,c),
         `IDQ=${fmt(q.idq)} mA, VGSQ=${fmt(q.vgsq)} V, VDSQ=${fmt(q.vdsq)} V`,
         `VG=${fmt(q.vg)} V, VS=${fmt(q.vs)} V, VD=${fmt(q.vd)} V`,
@@ -1557,6 +1559,7 @@
     $('sweepParam').addEventListener('change', sweepDefaults);
     document.querySelectorAll('[data-demo]').forEach(btn => btn.addEventListener('click', () => applyDemo(btn.dataset.demo)));
     sweepDefaults();
+    refreshEvidence();
   }
 
   // ---------- Minimal self-tests (console) ----------
@@ -1565,27 +1568,27 @@
     const tests = [];
     const run = (id, fn) => { try { const r=fn(); tests.push({id, ...r}); } catch(e){ tests.push({id, pass:false, msg:String(e)}); } };
 
-    run('EE02 ref', ()=>{
+    run('JFET Self-Bias ref', ()=>{
       const c=CASES.EE02; setInputs(c.defaults); const r=computeCase(c);
       const pass = r.status==='VALID' && approx(r.q.idq,2.0,0.06) && approx(r.q.vgsq,-2.0,0.06) && approx(r.q.vdsq,9.0,0.1);
       return {pass, msg:`IDQ=${fmt(r.q.idq)} VGSQ=${fmt(r.q.vgsq)} VDSQ=${fmt(r.q.vdsq)} status=${r.status}`};
     });
-    run('EE07 ref', ()=>{
+    run('e-MOSFET Fixed Bias ref', ()=>{
       const c=CASES.EE07; setInputs(c.defaults); const r=computeCase(c);
       const pass = (r.status==='VALID') && approx(r.q.idq,4.0,0.06) && approx(r.q.vgsq,4.0,0.01) && approx(r.q.vdsq,7.0,0.1);
       return {pass, msg:`IDQ=${fmt(r.q.idq)} VGSQ=${fmt(r.q.vgsq)} VDSQ=${fmt(r.q.vdsq)} status=${r.status}`};
     });
-    run('EE09 ref', ()=>{
+    run('e-MOSFET Drain-Feedback ref', ()=>{
       const c=CASES.EE09; setInputs(c.defaults); const r=computeCase(c);
       const pass = (r.status==='VALID') && approx(r.q.idq,4.0,0.06) && approx(r.q.vgsq,4.0,0.06) && approx(r.q.vdsq,4.0,0.06);
       return {pass, msg:`IDQ=${fmt(r.q.idq)} VGSQ=${fmt(r.q.vgsq)} VDSQ=${fmt(r.q.vdsq)} VG=${fmt(r.q.vg)} status=${r.status}`};
     });
-    run('EE07 cutoff', ()=>{
+    run('e-MOSFET cutoff', ()=>{
       const c=CASES.EE07; const p={...c.defaults, vg:1.0}; setInputs(p); const r=computeCase(c);
       const pass = (r.status==='CUTOFF') && approx(r.q.idq,0,0.001);
       return {pass, msg:`status=${r.status} IDQ=${fmt(r.q.idq)} VGSQ=${fmt(r.q.vgsq)}`};
     });
-    run('EE02 low VDD warning', ()=>{
+    run('JFET Self-Bias low VDD warning', ()=>{
       const c=CASES.EE02; const p={...c.defaults, vdd:4}; setInputs(p); const r=computeCase(c);
       const pass = (r.status==='WARNING' || r.status==='INVALID') && (r.warnings.join(' ').includes('Saturation') || r.warnings.join(' ').toLowerCase().includes('saturation'));
       return {pass, msg:`status=${r.status} VDS=${fmt(r.q.vdsq)} VGS-VP=${fmt(r.q.satLimit)} warn=${r.warnings[0]||''}`};
