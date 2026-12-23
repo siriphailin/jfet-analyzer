@@ -1150,18 +1150,35 @@
   function transferNote(res){
     const c=res.c, q=res.q;
     const curveName = isDepletion(c.device) ? 'Shockley transfer curve' : 'Square-law transfer curve';
-    const base = `เส้นโค้งเขียว = ${curveName}: <code>${escapeXml(deviceEquationText(c,res.p))}</code> ; เส้นน้ำเงิน = bias relation: <code>${escapeXml(biasEquationText(c,res.p))}</code>. จุดตัดสองสมการคือ Q-point`;
+    const curveColor = '#087d87';
+    const biasColor = '#1f6fb2';
+    const qColor = '#103658';
     const qtxt = (q && Number.isFinite(q.vgsq) && Number.isFinite(q.idq))
-      ? ` <b>(VGSQ, IDQ) = (${fmtU('vgsq',q.vgsq,3)} ${UNIT.vgsq}, ${fmtI(q.idq,3)} ${UNIT.idq})</b>` : '';
-    const warn = (res.status!=='VALID') ? ` <span style="color:#a65a2c;"><b>หมายเหตุ:</b> สถานะ ${escapeXml(res.status)} — ตรวจคำเตือนก่อนใช้ค่า Q นี้.</span>` : '';
-    return base + qtxt + warn;
+      ? <span style="color:;font-weight:700;">?????? Q (VGSQ, IDQ) = ( ,  )</span>
+      : <span style="color:;">??????????????????? Q-point</span>;
+    const warn = (res.status!=='VALID')
+      ? <br><span style="color:#a65a2c;"><b>????????:</b> ?????  ? ????????????????????? Q ???</span>
+      : '';
+    return ''
+      + <div style="color:;"><b>?????????????</b> = : <code></code></div>
+      + <div style="color:;margin-top:4px;"><b>?????????????</b> = Bias relation: <code></code></div>
+      + <div style="margin-top:4px;"></div>
+      + warn;
   }
   function loadNote(res){
     const p=res.p; const rsum=p.rd+p.rs;
     const q=res.q;
+    const loadColor = '#4a6c9f';
+    const qColor = '#103658';
+    const boundColor = '#c45555';
     const qcalc = (rsum>0 && q && Number.isFinite(q.vdsq) && Number.isFinite(q.idq))
-      ? ` ตรวจแทนค่า Q: IDQ = (${fmtU('vdsq',p.vdd,3)} − ${fmtU('vdsq',q.vdsq,3)})/${rsCoef(rsum,'vdsq')} = <b>${fmtI(q.idq,3)} ${UNIT.idq}</b> ที่ (VDSQ, IDQ) = (${fmtU('vdsq',q.vdsq,3)} ${UNIT.vdsq}, ${fmtI(q.idq,3)} ${UNIT.idq}).` : '';
-    return `เส้นสีน้ำเงิน = DC drain load line จาก KVL: VDD = ID·RD + VDS + ID·RS => ID = (VDD − VDS)/(RD+RS), โดย RD+RS=${fmtR(rsum,3)} ${rUnit()}. จุดตัดแกน: (VDS,ID)=(${fmtU('vdsq',p.vdd,3)} ${UNIT.vdsq}, 0) และ (0, ${rsum>0?fmtI(p.vdd/rsum,3):'∞'} ${UNIT.idq}).${qcalc} เส้นแดงประคือขอบเขต saturation โดยประมาณจากค่า VGSQ.`;
+      ? <div style="color:;margin-top:4px;"><b>?????????? Q:</b> IDQ = ( ? )/ = <b> </b> ??? (VDSQ, IDQ) = ( ,  )</div>
+      : '';
+    return ''
+      + <div style="color:;"><b>?????????????</b> = DC drain load line ??? KVL: VDD = ID?RD + VDS + ID?RS => ID = (VDD ? VDS)/(RD+RS), ??? RD+RS= </div>
+      + <div style="color:;margin-top:4px;"><b>?????????:</b> (VDS, ID) = ( , 0) ??? (0,  )</div>
+      + qcalc
+      + <div style="color:;margin-top:4px;"><b>??????????</b> = ?????? saturation ??????????????? VGSQ</div>;
   }
   function schemNote(res){
     const c=res.c;
