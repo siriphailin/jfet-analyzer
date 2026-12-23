@@ -62,12 +62,8 @@
     .chip.warn{border-color:#f0d2b6;background:#fff4ea;color:#8a4b1f}
     .ufield{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
     .usel{width:auto;min-width:74px;padding:8px 4px;font-size:12px;font-weight:700;color:#1f567d;background:#f4f9fc}
-    .kv .usel,.mini .usel{display:none} /* hidden for simplicity */
-    body:not(.show-units) .ufield .usel{display:none}
-    body:not(.show-units) .ufield{grid-template-columns:1fr}
-    body.show-units .kv .usel, body.show-units .mini .usel{display:inline-block;width:auto;min-width:66px;padding:3px 4px;font-size:11px;margin-top:4px}
-    .unit-toggle{font-size:12px;color:#1f567d;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px}
-    .unit-toggle input{width:auto}
+    .kv .usel,.mini .usel{display:inline-block;width:auto;min-width:66px;padding:3px 4px;font-size:11px;margin-top:4px}
+    .ufield .usel{width:auto;min-width:76px;padding:8px 6px;font-size:12px;font-weight:700;color:#1f567d;background:#f4f9fc}
     .mutedline{font-size:12px;color:var(--muted);margin-top:6px}
     .footer{margin-top:18px;font-size:12px;color:var(--muted)}
     .mini-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
@@ -88,11 +84,15 @@
   <div class="wrap">
     <div class="layout">
       <section class="card">
-        <h2>1) เลือกวงจรและใส่ค่า</h2>
-        <label for="caseSel">วงจรที่ต้องการวิเคราะห์ (EE01–EE09)</label>
+        <h2>เลือกวงจรและใส่ค่า</h2>
+        <label for="caseSel">วงจรที่ต้องการวิเคราะห์</label>
         <select id="caseSel"></select>
         <div id="caseDesc" class="hint" style="margin-top:8px;"></div>
-        <div class="mutedline">หน่วยค่าเริ่มต้น: V, kΩ, mA, mA/V² <label class="unit-toggle" style="margin-left:8px;"><input type="checkbox" id="showUnitsToggle"> แสดงตัวเลือกเปลี่ยนหน่วย</label></div>
+
+        <h3 style="margin-top:12px;">วงจรอ้างอิง (Schematic)</h3>
+        <div class="schem" id="schematicBox"></div>
+        <p class="note" id="schemNote"></p>
+
 
         <h3>พารามิเตอร์วงจร</h3>
         <div class="two">
@@ -142,7 +142,7 @@
       </section>
 
       <section class="card">
-        <h2>2) ผลลัพธ์ Q-point</h2>
+        <h2>ผลลัพธ์ Q-point</h2>
         <div id="statusBox" class="status WARNING"><span class="title">พร้อมคำนวณ</span><div>เลือกเคสและกดคำนวณ</div></div>
 
         <div class="kvs">
@@ -171,7 +171,7 @@
 
         <details style="margin-top:10px;">
           <summary>โหมดแลบ: Parameter Sensitivity (ปรับค่าแล้วดู Q เปลี่ยน)</summary>
-          <p class="note">เมื่อปรับค่าในข้อ 1 ตารางนี้จะอัปเดตตามค่าที่แตะล่าสุด (หรือเลือกพารามิเตอร์เอง) เพื่อดูผลต่อ <b>IDQ, VGSQ, VDSQ</b> และ Status</p>
+          <p class="note">เมื่อปรับค่าด้านบน ตารางนี้จะอัปเดตตามค่าที่แตะล่าสุด (หรือเลือกพารามิเตอร์เอง) เพื่อดูผลต่อ <b>IDQ, VGSQ, VDSQ</b> และ Status</p>
           <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
             <div>
               <label for="sweepParam">พารามิเตอร์</label>
@@ -195,21 +195,14 @@
         </details>
       </section>
     </div>
-
-    <section class="card" style="margin-top:16px;">
-      <h2>3) วงจรอ้างอิง (Schematic)</h2>
-      <div class="schem" id="schematicBox"></div>
-      <p class="note" id="schemNote"></p>
-    </section>
-
-    <div class="plots">
+<div class="plots">
       <section class="card">
-        <h2>4) กราฟ Transfer + Bias (หาจุดตัด Q) <span class="badge">VGS–ID</span></h2>
+        <h2>กราฟ Transfer + Bias (หาจุดตัด Q) <span class="badge">VGS–ID</span></h2>
         <div class="plotbox" id="plotTransfer"></div>
         <p class="note" id="transferNote"></p>
       </section>
       <section class="card">
-        <h2>5) กราฟ DC Load Line + Q <span class="badge">VDS–ID</span></h2>
+        <h2>กราฟ DC Load Line + Q <span class="badge">VDS–ID</span></h2>
         <div class="plotbox" id="plotLoad"></div>
         <p class="note" id="loadNote"></p>
       </section>
@@ -217,14 +210,6 @@
 
     <div class="footer">Lab 06 FET Bias &amp; Q-Point Analyzer · DC ideal model · ตรวจ operating region ทุกครั้งก่อนสรุปผล</div>
   </div>
-  <script>
-    // small UI helper (keeps main analyzer script unchanged)
-    document.addEventListener('DOMContentLoaded', function(){
-      var t=document.getElementById('showUnitsToggle');
-      if(t){ t.addEventListener('change', function(){ document.body.classList.toggle('show-units', t.checked); }); }
-    });
-  </script>
-
 <script>
   // ---------- Utilities ----------
   const $ = (id) => document.getElementById(id);
