@@ -1154,15 +1154,15 @@
     const biasColor = '#1f6fb2';
     const qColor = '#103658';
     const qtxt = (q && Number.isFinite(q.vgsq) && Number.isFinite(q.idq))
-      ? <span style="color:;font-weight:700;">?????? Q (VGSQ, IDQ) = ( ,  )</span>
-      : <span style="color:;">??????????????????? Q-point</span>;
+      ? `<span style="color:${qColor};font-weight:700;">จุดตัด Q (VGSQ, IDQ) = (${fmtU('vgsq',q.vgsq,3)} ${UNIT.vgsq}, ${fmtI(q.idq,3)} ${UNIT.idq})</span>`
+      : `<span style="color:${qColor};">จุดตัดของสองเส้นคือ Q-point</span>`;
     const warn = (res.status!=='VALID')
-      ? <br><span style="color:#a65a2c;"><b>????????:</b> ?????  ? ????????????????????? Q ???</span>
+      ? `<br><span style="color:#a65a2c;"><b>หมายเหตุ:</b> สถานะ ${escapeXml(res.status)} — ตรวจคำเตือนก่อนใช้ค่า Q นี้</span>`
       : '';
     return ''
-      + <div style="color:;"><b>?????????????</b> = : <code></code></div>
-      + <div style="color:;margin-top:4px;"><b>?????????????</b> = Bias relation: <code></code></div>
-      + <div style="margin-top:4px;"></div>
+      + `<div style="color:${curveColor};"><b>เส้นโค้งเขียว</b> = ${curveName}: <code>${escapeXml(deviceEquationText(c,res.p))}</code></div>`
+      + `<div style="color:${biasColor};margin-top:4px;"><b>เส้นสีน้ำเงิน</b> = Bias relation: <code>${escapeXml(biasEquationText(c,res.p))}</code></div>`
+      + `<div style="margin-top:4px;">${qtxt}</div>`
       + warn;
   }
   function loadNote(res){
@@ -1172,13 +1172,13 @@
     const qColor = '#103658';
     const boundColor = '#c45555';
     const qcalc = (rsum>0 && q && Number.isFinite(q.vdsq) && Number.isFinite(q.idq))
-      ? <div style="color:;margin-top:4px;"><b>?????????? Q:</b> IDQ = ( ? )/ = <b> </b> ??? (VDSQ, IDQ) = ( ,  )</div>
+      ? `<div style="color:${qColor};margin-top:4px;"><b>ตรวจแทนค่า Q:</b> IDQ = (${fmtU('vdsq',p.vdd,3)} − ${fmtU('vdsq',q.vdsq,3)})/${rsCoef(rsum,'vdsq')} = <b>${fmtI(q.idq,3)} ${UNIT.idq}</b> ที่ (VDSQ, IDQ) = (${fmtU('vdsq',q.vdsq,3)} ${UNIT.vdsq}, ${fmtI(q.idq,3)} ${UNIT.idq})</div>`
       : '';
     return ''
-      + <div style="color:;"><b>?????????????</b> = DC drain load line ??? KVL: VDD = ID?RD + VDS + ID?RS => ID = (VDD ? VDS)/(RD+RS), ??? RD+RS= </div>
-      + <div style="color:;margin-top:4px;"><b>?????????:</b> (VDS, ID) = ( , 0) ??? (0,  )</div>
+      + `<div style="color:${loadColor};"><b>เส้นสีน้ำเงิน</b> = DC drain load line จาก KVL: VDD = ID·RD + VDS + ID·RS => ID = (VDD − VDS)/(RD+RS), โดย RD+RS=${fmtR(rsum,3)} ${rUnit()}</div>`
+      + `<div style="color:${loadColor};margin-top:4px;"><b>จุดตัดแกน:</b> (VDS, ID) = (${fmtU('vdsq',p.vdd,3)} ${UNIT.vdsq}, 0) และ (0, ${rsum>0?fmtI(p.vdd/rsum,3):'∞'} ${UNIT.idq})</div>`
       + qcalc
-      + <div style="color:;margin-top:4px;"><b>??????????</b> = ?????? saturation ??????????????? VGSQ</div>;
+      + `<div style="color:${boundColor};margin-top:4px;"><b>เส้นแดงประ</b> = ขอบเขต saturation โดยประมาณจากค่า VGSQ</div>`;
   }
   function schemNote(res){
     const c=res.c;
