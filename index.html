@@ -6,30 +6,28 @@
   <title>Lab 06 — FET Bias & Q-Point Analyzer</title>
   <style>
     :root{
-      --bg:#f4f8fb; --ink:#17344b; --navy:#103658; --teal:#0a7a72; --teal2:#0f8f84;
+      --bg:#f4f8fb; --ink:#17344b; --navy:#103658; --teal:#0a7a72;
       --line:#ccdae6; --card:#ffffff; --muted:#567084; --warn:#a65a2c; --warnbg:#fff4ea;
       --ok:#1f6b45; --okbg:#e9f6ef; --bad:#9a2c2c; --badbg:#fdebec; --soft:#f7fafc;
     }
     *{box-sizing:border-box}
     body{margin:0;font:15px/1.65 Tahoma,Arial,"Noto Sans Thai",sans-serif;background:var(--bg);color:var(--ink)}
-    .hero{background:linear-gradient(135deg,#0f3557 0%,#164a73 100%);color:#fff;padding:28px 20px 24px;border-bottom:5px solid #2aa89a}
-    .hero .inner,.wrap{max-width:1320px;margin:0 auto}
-    .over{font-size:12px;font-weight:800;letter-spacing:.08em;color:#b9e6e1;margin:0 0 6px}
-    h1{margin:0;font-size:clamp(1.6rem,3.5vw,2.5rem);line-height:1.2}
-    h1 small{display:block;font-size:.48em;font-weight:500;color:#d7eeec;margin-top:8px;line-height:1.5}
-    .meta{margin-top:10px;color:#e8f4f8;font-size:13px}
-    .wrap{padding:18px 18px 30px}
-    .layout{display:grid;grid-template-columns:390px 1fr;gap:18px;align-items:start}
-    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 16px 14px;box-shadow:0 1px 2px rgba(16,54,88,.04)}
-    .card h2{margin:0 0 10px;font-size:1.05rem;color:var(--navy)}
-    .card h3{margin:14px 0 8px;font-size:.95rem;color:var(--navy)}
-    label{display:block;font-size:13px;font-weight:700;margin:9px 0 4px;color:#23495f}
+    .hero{background:linear-gradient(135deg,#0f3557 0%,#164a73 100%);color:#fff;padding:20px 20px 18px;border-bottom:4px solid #2aa89a}
+    .hero .inner,.wrap{max-width:1280px;margin:0 auto}
+    .over{font-size:12px;font-weight:800;letter-spacing:.08em;color:#b9e6e1;margin:0 0 4px}
+    h1{margin:0;font-size:clamp(1.4rem,3vw,2.1rem);line-height:1.2}
+    .sub{margin:6px 0 0;color:#d7eeec;font-size:13px}
+    .wrap{padding:16px 16px 28px}
+    .layout{display:grid;grid-template-columns:380px 1fr;gap:16px;align-items:start}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px;box-shadow:0 1px 2px rgba(16,54,88,.04)}
+    .card h2{margin:0 0 10px;font-size:1rem;color:var(--navy)}
+    .card h3{margin:12px 0 8px;font-size:.92rem;color:var(--navy)}
+    label{display:block;font-size:13px;font-weight:700;margin:8px 0 4px;color:#23495f}
     select,input{width:100%;padding:9px 10px;border:1px solid #b9ccd9;border-radius:7px;font:inherit;background:#fff;color:var(--ink)}
     select:focus,input:focus{outline:2px solid #9fdad3;border-color:var(--teal)}
-    .row{display:grid;grid-template-columns:1fr 92px;gap:8px}
     .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
     .hint{font-size:12px;color:var(--muted);line-height:1.6;margin-top:6px}
-    .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+    .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
     button{padding:10px 14px;border:0;border-radius:8px;font:inherit;font-weight:700;cursor:pointer}
     .primary{background:var(--navy);color:#fff}.primary:hover{background:#0b2944}
     .ghost{background:#eaf2f7;color:var(--navy)}.ghost:hover{background:#dceaf3}
@@ -38,10 +36,10 @@
     .status.WARNING{background:var(--warnbg);color:#7a431d;border-color:#f0d2b6}
     .status.INVALID,.status.CUTOFF{background:var(--badbg);color:var(--bad);border-color:#efcaca}
     .status .title{font-weight:800}
-    .kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 14px}
-    .kv{background:var(--soft);border:1px solid #deeaef;border-radius:8px;padding:9px 10px}
+    .kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+    .kv{background:var(--soft);border:1px solid #deeaef;border-radius:10px;padding:10px 12px}
     .kv b{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
-    .kv span{display:block;font-size:1.2rem;font-weight:700;color:var(--navy);margin-top:2px}
+    .kv span{display:block;font-size:1.35rem;font-weight:800;color:var(--navy);margin-top:2px}
     .kv small{color:var(--muted);font-size:12px}
     .eq{background:#f6fafc;border:1px solid #dce7ee;border-radius:8px;padding:10px 12px;margin:8px 0;font-size:14px;overflow-x:auto}
     .eq code{background:transparent;padding:0}
@@ -56,161 +54,178 @@
     .schem{overflow-x:auto;background:#fbfdff;border:1px solid #d7e5ee;border-radius:10px}
     .schem svg{display:block;width:100%;min-width:320px;max-width:620px;height:auto;margin:auto}
     .note{font-size:12.5px;color:var(--muted);line-height:1.7}
-    .warnline{color:#8a4b1f;font-size:13px;margin-top:8px}
     details{margin-top:10px;border:1px solid #dbe7ef;border-radius:8px;padding:8px 10px;background:#fcfdff}
     summary{cursor:pointer;font-weight:700;color:var(--navy)}
     .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
     .chip{padding:5px 9px;border:1px solid #c9dce8;background:#f2f8fc;border-radius:999px;font-size:12px;color:#1f567d;cursor:pointer;font-weight:700}
     .chip:hover{background:#e3f0f8}
     .chip.warn{border-color:#f0d2b6;background:#fff4ea;color:#8a4b1f}
-    .card h2 .en,.card h3 .en{font-size:.76em;font-weight:600;color:#5b7b93;margin-left:8px;letter-spacing:.01em}
     .ufield{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:center}
     .usel{width:auto;min-width:74px;padding:8px 4px;font-size:12px;font-weight:700;color:#1f567d;background:#f4f9fc}
-    .kv .usel{margin-top:4px;min-width:66px;padding:3px 4px;font-size:11px}
-    .small{font-size:12px}
+    .kv .usel,.mini .usel{display:none} /* hidden for simplicity */
+    body:not(.show-units) .ufield .usel{display:none}
+    body:not(.show-units) .ufield{grid-template-columns:1fr}
+    body.show-units .kv .usel, body.show-units .mini .usel{display:inline-block;width:auto;min-width:66px;padding:3px 4px;font-size:11px;margin-top:4px}
+    .unit-toggle{font-size:12px;color:#1f567d;cursor:pointer;user-select:none;display:inline-flex;align-items:center;gap:6px}
+    .unit-toggle input{width:auto}
+    .mutedline{font-size:12px;color:var(--muted);margin-top:6px}
     .footer{margin-top:18px;font-size:12px;color:var(--muted)}
-    @media (max-width:1100px){.layout{grid-template-columns:1fr}.plots{grid-template-columns:1fr}.kvs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media (max-width:640px){.kvs{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
+    .mini-kvs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
+    .mini{background:#f8fbfd;border:1px solid #e3edf2;border-radius:8px;padding:8px 10px}
+    .mini b{display:block;font-size:11px;color:var(--muted)} .mini span{font-weight:700;color:#23495f}
+    @media (max-width:1100px){.layout{grid-template-columns:1fr}.plots{grid-template-columns:1fr}}
+    @media (max-width:640px){.kvs,.mini-kvs{grid-template-columns:1fr}.two{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
   <header class="hero">
     <div class="inner">
-      <p class="over">ENG29 2121 · COMPUTER PROGRAMMING FOR ELECTRICAL ENGINEERS · LAB 06</p>
-      <h1>FET Bias &amp; Q-Point Analyzer <small>Interactive DC analysis for JFET / d-MOSFET / e-MOSFET (N-channel) — Transfer curve, bias line, drain load line, and operating-point validation</small></h1>
-      <div class="meta">ต่อยอดจาก Lab 5 (JFET self-bias) · เลือกหน่วยได้อิสระแต่ละค่า (V/mV · kΩ/Ω/MΩ · mA/µA/A) · คำนวณภายในด้วย mA·kΩ = V</div>
+      <p class="over">ENG29 2121 · LAB 06</p>
+      <h1>FET Bias &amp; Q-Point Analyzer</h1>
+      <p class="sub">เลือกวงจร → ใส่ค่า → ดู Q-point และกราฟ (รองรับ JFET / d-MOSFET / e-MOSFET ครบ EE01–EE09)</p>
     </div>
   </header>
   <div class="wrap">
     <div class="layout">
       <section class="card">
-        <h2>เลือกอุปกรณ์และวงจรไบอัส <span class="en">Device &amp; Bias Selection</span></h2>
-        <label for="caseSel">Case</label>
+        <h2>1) เลือกวงจรและใส่ค่า</h2>
+        <label for="caseSel">วงจรที่ต้องการวิเคราะห์ (EE01–EE09)</label>
         <select id="caseSel"></select>
         <div id="caseDesc" class="hint" style="margin-top:8px;"></div>
+        <div class="mutedline">หน่วยค่าเริ่มต้น: V, kΩ, mA, mA/V² <label class="unit-toggle" style="margin-left:8px;"><input type="checkbox" id="showUnitsToggle"> แสดงตัวเลือกเปลี่ยนหน่วย</label></div>
 
-        <h3>วงจรอ้างอิง (สอดคล้องกับเคสที่เลือก) <span class="en">Reference Schematic</span></h3>
-        <div class="schem" id="schematicBox"></div>
-        <p class="note" id="schemNote"></p>
-
-        <h3>พารามิเตอร์วงจร <span class="badge">เลือกหน่วยเองได้แต่ละค่า</span></h3>
+        <h3>พารามิเตอร์วงจร</h3>
         <div class="two">
-          <div><label for="vdd">VDD</label><div class="ufield"><input id="vdd" type="number" step="any"><select class="usel" data-key="vdd" aria-label="VDD unit"></select></div></div>
-          <div id="vgWrap"><label for="vg">VG / VGG</label><div class="ufield"><input id="vg" type="number" step="any"><select class="usel" data-key="vg" aria-label="VG unit"></select></div></div>
+          <div><label for="vdd">VDD (V)</label><div class="ufield"><input id="vdd" type="number" step="any"><select class="usel" data-key="vdd" aria-label="VDD unit"></select></div></div>
+          <div id="vgWrap"><label for="vg">VG / VGG (V)</label><div class="ufield"><input id="vg" type="number" step="any"><select class="usel" data-key="vg" aria-label="VG unit"></select></div></div>
         </div>
         <div class="two">
-          <div id="rdWrap"><label for="rd">RD</label><div class="ufield"><input id="rd" type="number" step="any" min="0"><select class="usel" data-key="rd" aria-label="RD unit"></select></div></div>
-          <div id="rsWrap"><label for="rs">RS</label><div class="ufield"><input id="rs" type="number" step="any" min="0"><select class="usel" data-key="rs" aria-label="RS unit"></select></div></div>
+          <div id="rdWrap"><label for="rd">RD (kΩ)</label><div class="ufield"><input id="rd" type="number" step="any" min="0"><select class="usel" data-key="rd" aria-label="RD unit"></select></div></div>
+          <div id="rsWrap"><label for="rs">RS (kΩ)</label><div class="ufield"><input id="rs" type="number" step="any" min="0"><select class="usel" data-key="rs" aria-label="RS unit"></select></div></div>
         </div>
         <div class="two" id="dividerWrap">
-          <div><label for="r1">R1</label><div class="ufield"><input id="r1" type="number" step="any" min="0"><select class="usel" data-key="r1" aria-label="R1 unit"></select></div></div>
-          <div><label for="r2">R2</label><div class="ufield"><input id="r2" type="number" step="any" min="0"><select class="usel" data-key="r2" aria-label="R2 unit"></select></div></div>
+          <div><label for="r1">R1 (kΩ)</label><div class="ufield"><input id="r1" type="number" step="any" min="0"><select class="usel" data-key="r1" aria-label="R1 unit"></select></div></div>
+          <div><label for="r2">R2 (kΩ)</label><div class="ufield"><input id="r2" type="number" step="any" min="0"><select class="usel" data-key="r2" aria-label="R2 unit"></select></div></div>
         </div>
-        <div id="rgWrap"><label for="rg">RG <span class="badge">DC: IG≈0</span></label><div class="ufield"><input id="rg" type="number" step="any" min="0" placeholder="เช่น 10000"><select class="usel" data-key="rg" aria-label="RG unit"></select></div></div>
+        <div id="rgWrap"><label for="rg">RG (kΩ) <span class="badge">DC: IG≈0</span></label><div class="ufield"><input id="rg" type="number" step="any" min="0" placeholder="เช่น 10000"><select class="usel" data-key="rg" aria-label="RG unit"></select></div></div>
 
         <h3>พารามิเตอร์อุปกรณ์</h3>
         <div id="shockleyParams">
           <div class="two">
-            <div><label for="idss">IDSS</label><div class="ufield"><input id="idss" type="number" step="any" min="0"><select class="usel" data-key="idss" aria-label="IDSS unit"></select></div></div>
-            <div><label for="vp">VP = VGS(off) (ค่าลบ)</label><div class="ufield"><input id="vp" type="number" step="any"><select class="usel" data-key="vp" aria-label="VP unit"></select></div></div>
+            <div><label for="idss">IDSS (mA)</label><div class="ufield"><input id="idss" type="number" step="any" min="0"><select class="usel" data-key="idss" aria-label="IDSS unit"></select></div></div>
+            <div><label for="vp">VP = VGS(off) (V, ค่าลบ)</label><div class="ufield"><input id="vp" type="number" step="any"><select class="usel" data-key="vp" aria-label="VP unit"></select></div></div>
           </div>
         </div>
         <div id="emosParams">
           <div class="two">
-            <div><label for="vt">VT</label><div class="ufield"><input id="vt" type="number" step="any"><select class="usel" data-key="vt" aria-label="VT unit"></select></div></div>
-            <div><label for="k">K</label><div class="ufield"><input id="k" type="number" step="any" min="0"><select class="usel" data-key="k" aria-label="K unit"></select></div></div>
+            <div><label for="vt">VT (V)</label><div class="ufield"><input id="vt" type="number" step="any"><select class="usel" data-key="vt" aria-label="VT unit"></select></div></div>
+            <div><label for="k">K (mA/V²)</label><div class="ufield"><input id="k" type="number" step="any" min="0"><select class="usel" data-key="k" aria-label="K unit"></select></div></div>
           </div>
         </div>
 
         <div class="btns">
-          <button class="primary" id="calcBtn" type="button">คำนวณและอัปเดตกราฟ</button>
+          <button class="primary" id="calcBtn" type="button">คำนวณ Q-point</button>
           <button class="ghost" id="resetBtn" type="button">รีเซ็ตค่าเคสนี้</button>
         </div>
         <p class="hint" id="modelHint"></p>
-        <div class="chips" aria-label="ตัวอย่างข้อจำกัดโมเดล">
-          <button type="button" class="chip warn" data-demo="lowVdd">Low VDD → Region fail</button>
-          <button type="button" class="chip warn" data-demo="cutoff">VG ≤ VT → Cutoff</button>
-          <button type="button" class="chip warn" data-demo="jfetPos">JFET VGS &gt; 0</button>
-          <button type="button" class="chip" data-demo="rsSweep">เพิ่ม RS</button>
-        </div>
+
         <details>
-          <summary>หมายเหตุสมการและข้อจำกัดโมเดล</summary>
+          <summary>รายละเอียดเพิ่มเติม (สมการ / ข้อจำกัดโมเดล / ตัวอย่าง warning)</summary>
           <div class="note" id="notesBox"></div>
+          <div class="chips" aria-label="ตัวอย่างข้อจำกัดโมเดล">
+            <button type="button" class="chip warn" data-demo="lowVdd">Low VDD → Region fail</button>
+            <button type="button" class="chip warn" data-demo="cutoff">VG ≤ VT → Cutoff</button>
+            <button type="button" class="chip warn" data-demo="jfetPos">JFET VGS &gt; 0</button>
+            <button type="button" class="chip" data-demo="rsSweep">เพิ่ม RS</button>
+          </div>
         </details>
       </section>
 
       <section class="card">
-        <h2>ผลลัพธ์ Q-point และการตรวจสภาวะ <span class="en">Q-Point &amp; Operating Status</span></h2>
+        <h2>2) ผลลัพธ์ Q-point</h2>
         <div id="statusBox" class="status WARNING"><span class="title">พร้อมคำนวณ</span><div>เลือกเคสและกดคำนวณ</div></div>
 
         <div class="kvs">
           <div class="kv"><b>IDQ</b><span id="outIdq">-</span><select class="usel" data-key="idq" aria-label="IDQ unit"></select></div>
           <div class="kv"><b>VGSQ</b><span id="outVgsq">-</span><select class="usel" data-key="vgsq" aria-label="VGSQ unit"></select></div>
           <div class="kv"><b>VDSQ</b><span id="outVdsq">-</span><select class="usel" data-key="vdsq" aria-label="VDSQ unit"></select></div>
-          <div class="kv"><b>VG</b><span id="outVg">-</span><select class="usel" data-key="vgout" aria-label="VG unit"></select></div>
-          <div class="kv"><b>VS</b><span id="outVs">-</span><select class="usel" data-key="vsout" aria-label="VS unit"></select></div>
-          <div class="kv"><b>VD</b><span id="outVd">-</span><select class="usel" data-key="vdout" aria-label="VD unit"></select></div>
         </div>
 
-        <h3>สมการที่ใช้ (ตามเคสที่เลือก)</h3>
-        <div class="eq" id="eqBox"></div>
-        <div class="note" id="explainBox"></div>
+        <details style="margin-top:12px;">
+          <summary>ดูค่าแรงดันโหนดเพิ่มเติม (VG, VS, VD)</summary>
+          <div class="mini-kvs">
+            <div class="mini"><b>VG</b><span id="outVg">-</span><select class="usel" data-key="vgout" aria-label="VG unit"></select></div>
+            <div class="mini"><b>VS</b><span id="outVs">-</span><select class="usel" data-key="vsout" aria-label="VS unit"></select></div>
+            <div class="mini"><b>VD</b><span id="outVd">-</span><select class="usel" data-key="vdout" aria-label="VD unit"></select></div>
+          </div>
+        </details>
 
-        <h3>สรุปการตรวจ (Model / Region)</h3>
-        <table>
-          <tbody id="checkTable"></tbody>
-        </table>
+        <details style="margin-top:10px;">
+          <summary>ดูสมการและการตรวจโมเดล (Model / Region)</summary>
+          <h3 style="margin-top:10px;">สมการที่ใช้ (ตามเคสที่เลือก)</h3>
+          <div class="eq" id="eqBox"></div>
+          <div class="note" id="explainBox"></div>
+          <h3>สรุปการตรวจ (Model / Region)</h3>
+          <table><tbody id="checkTable"></tbody></table>
+        </details>
 
-        <h3>Parameter Sensitivity <span class="badge">อัปเดตอัตโนมัติเมื่อปรับค่า R</span></h3>
-      <p class="note">เมื่อปรับค่า <b>R</b> หรือพารามิเตอร์อื่นในข้อ 1 ตารางนี้จะอัปเดตอัตโนมัติ (คงค่าอื่นไว้) เพื่อดูการเปลี่ยนแปลงของ <b>IDQ, VGSQ, VDSQ</b> และ Status แถวสีส้มคือค่าปัจจุบัน</p>
-      <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
-        <div>
-          <label for="sweepParam">พารามิเตอร์</label>
-          <select id="sweepParam">
-            <option value="rs">RS</option>
-            <option value="vg">VG</option>
-            <option value="vdd">VDD</option>
-            <option value="rd">RD</option>
-            <option value="r1">R1</option>
-            <option value="r2">R2</option>
-            <option value="rg">RG</option>
-            <option value="vt">VT</option>
-            <option value="k">K</option>
-            <option value="vp">VP</option>
-            <option value="idss">IDSS</option>
-          </select>
-        </div>
-        <div><label for="sweepFrom">From (<span id="sweepUnit">kΩ</span>)</label><input id="sweepFrom" type="number" step="any"></div>
-        <div><label for="sweepTo">To (<span id="sweepUnit2">kΩ</span>)</label><input id="sweepTo" type="number" step="any"></div>
-        <div><label for="sweepSteps">Steps</label><input id="sweepSteps" type="number" step="1" min="2" max="15" value="6"></div>
-      </div>
-      <div class="btns"><button class="primary" id="runSweep" type="button">สแกนช่วงที่กำหนดเอง</button></div>
-      <div style="overflow-x:auto;margin-top:10px;">
-        <table><thead><tr><th id="sweepColName">ค่า</th><th>IDQ (<span id="uHeadIdq">mA</span>)</th><th>VGSQ (<span id="uHeadVgsq">V</span>)</th><th>VDSQ (<span id="uHeadVdsq">V</span>)</th><th>Status</th></tr></thead>
-        <tbody id="sweepBody"></tbody></table>
-      </div>
-      <p class="note" id="sweepNote"></p>
+        <details style="margin-top:10px;">
+          <summary>โหมดแลบ: Parameter Sensitivity (ปรับค่าแล้วดู Q เปลี่ยน)</summary>
+          <p class="note">เมื่อปรับค่าในข้อ 1 ตารางนี้จะอัปเดตตามค่าที่แตะล่าสุด (หรือเลือกพารามิเตอร์เอง) เพื่อดูผลต่อ <b>IDQ, VGSQ, VDSQ</b> และ Status</p>
+          <div class="two" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;">
+            <div>
+              <label for="sweepParam">พารามิเตอร์</label>
+              <select id="sweepParam">
+                <option value="rs">RS</option><option value="vg">VG</option><option value="vdd">VDD</option>
+                <option value="rd">RD</option><option value="r1">R1</option><option value="r2">R2</option>
+                <option value="rg">RG</option><option value="vt">VT</option><option value="k">K</option>
+                <option value="vp">VP</option><option value="idss">IDSS</option>
+              </select>
+            </div>
+            <div><label for="sweepFrom">From (<span id="sweepUnit">kΩ</span>)</label><input id="sweepFrom" type="number" step="any"></div>
+            <div><label for="sweepTo">To (<span id="sweepUnit2">kΩ</span>)</label><input id="sweepTo" type="number" step="any"></div>
+            <div><label for="sweepSteps">Steps</label><input id="sweepSteps" type="number" step="1" min="2" max="15" value="6"></div>
+          </div>
+          <div class="btns"><button class="ghost" id="runSweep" type="button">สแกนช่วงที่กำหนดเอง</button></div>
+          <div style="overflow-x:auto;margin-top:10px;">
+            <table><thead><tr><th id="sweepColName">ค่า</th><th>IDQ (<span id="uHeadIdq">mA</span>)</th><th>VGSQ (<span id="uHeadVgsq">V</span>)</th><th>VDSQ (<span id="uHeadVdsq">V</span>)</th><th>Status</th></tr></thead>
+            <tbody id="sweepBody"></tbody></table>
+          </div>
+          <p class="note" id="sweepNote"></p>
+        </details>
       </section>
     </div>
 
+    <section class="card" style="margin-top:16px;">
+      <h2>3) วงจรอ้างอิง (Schematic)</h2>
+      <div class="schem" id="schematicBox"></div>
+      <p class="note" id="schemNote"></p>
+    </section>
+
     <div class="plots">
       <section class="card">
-        <h2>เส้นถ่ายโอนและจุดตัด Q <span class="en">Transfer Characteristic + Bias Relation</span> <span class="badge">หาจุดตัด Q</span></h2>
+        <h2>4) กราฟ Transfer + Bias (หาจุดตัด Q) <span class="badge">VGS–ID</span></h2>
         <div class="plotbox" id="plotTransfer"></div>
         <p class="note" id="transferNote"></p>
       </section>
       <section class="card">
-        <h2>เส้นโหลด Drain และจุด Q <span class="en">DC Drain Load Line + Q</span> <span class="badge">VDS–ID</span></h2>
+        <h2>5) กราฟ DC Load Line + Q <span class="badge">VDS–ID</span></h2>
         <div class="plotbox" id="plotLoad"></div>
         <p class="note" id="loadNote"></p>
       </section>
     </div>
 
-    <div class="footer">
-      Lab 06 FET Bias &amp; Q-Point Analyzer · ใช้เพื่อการเรียนการสอน DC bias (ideal model) · ผลลัพธ์ต้องตรวจ operating region ทุกครั้ง
-    </div>
+    <div class="footer">Lab 06 FET Bias &amp; Q-Point Analyzer · DC ideal model · ตรวจ operating region ทุกครั้งก่อนสรุปผล</div>
   </div>
   <script>
+    // small UI helper (keeps main analyzer script unchanged)
+    document.addEventListener('DOMContentLoaded', function(){
+      var t=document.getElementById('showUnitsToggle');
+      if(t){ t.addEventListener('change', function(){ document.body.classList.toggle('show-units', t.checked); }); }
+    });
+  </script>
+
+<script>
   // ---------- Utilities ----------
   const $ = (id) => document.getElementById(id);
   const fmt = (v, d=4) => {
@@ -1609,4 +1624,7 @@
   </script>
 </body>
 </html>
+
+
+
 
