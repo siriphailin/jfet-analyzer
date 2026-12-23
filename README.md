@@ -14,13 +14,15 @@
 - กราฟ **DC Drain Load Line (VDS–ID)** พร้อมจุด Q และเส้นขอบเขต saturation โดยประมาณ
 - Schematic อ้างอิงตามวงจรที่เลือก (DC ideal)
 
-## วิธีรัน (ง่ายที่สุด)
-ไม่ต้องติดตั้ง dependency เพิ่ม (เว็บเป็น static HTML/JS):
-1. เปิดไฟล์ index.html ด้วย browser (ดับเบิลคลิก)
-2. หรือรัน local server แล้วเปิด http://localhost:8000:
-   - python -m http.server 8000 (ในโฟลเดอร์โปรเจกต์)
+## วิธีรัน (Flask / HTTP)
+1. ติดตั้ง dependency (ครั้งแรก):
+   - `py -3 -m pip install -r requirements.txt`
+2. รันเว็บเซิร์ฟเวอร์ Flask:
+   - `py -3 app.py`
+3. เปิดเบราว์เซอร์ไปที่:
+   - http://127.0.0.1:5000
 
-> หมายเหตุ: โค้ด Lab 5 เดิม (Flask + Python model) ยังคงอยู่ใน app.py, src/, templates/ เพื่อรักษาประวัติการต่อยอดจาก Lab 5
+> หมายเหตุ: `app.py` ใช้ Flask เสิร์ฟหน้าเว็บ `index.html` (Lab 06) ส่วนโค้ด Lab 5 เดิมเก็บไว้ที่ `app_lab5.py` และโฟลเดอร์ `src/`, `templates/` เพื่อรักษาประวัติการต่อยอดจาก Lab 5
 
 ## ตัวอย่างค่าอ้างอิง (จากใบงาน)
 - EE02 JFET Self: VDD=15,RD=2,RS=1,IDSS=8,VP=-4  -> IDQ~2mA, VGSQ~-2V, VDSQ~9V
